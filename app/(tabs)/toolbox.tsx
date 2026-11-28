@@ -72,24 +72,23 @@ export default function ToolboxScreen() {
 
   return (
     <Screen edges={['top', 'left', 'right']}>
-      <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: 4 }}>
-        <Text variant="display">{t('toolbox.title')}</Text>
-        <Text variant="body" color={colors.textSecondary}>
-          {t('toolbox.subtitle')}
-        </Text>
-      </View>
-
       <ScrollView
         contentContainerStyle={{
           maxWidth: layout.contentMaxWidth,
           alignSelf: 'center',
           width: '100%',
           padding: spacing.lg,
-          paddingTop: spacing.lg,
+          paddingTop: spacing.sm,
           paddingBottom: spacing.lg + tabBarHeight,
           gap: 12,
         }}
       >
+        <View style={{ gap: 4 }}>
+          <Text variant="display">{t('toolbox.title')}</Text>
+          <Text variant="body" color={colors.textSecondary}>
+            {t('toolbox.subtitle')}
+          </Text>
+        </View>
         <View style={styles.toolsRow}>
           <ToolCard
             illustration={ILLUSTRATIONS.measure[scheme]}
