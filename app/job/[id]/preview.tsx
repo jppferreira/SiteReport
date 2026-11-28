@@ -468,6 +468,7 @@ export default function ReportPreviewScreen() {
                 expanded
                 onExpand={() => {}}
                 onCollapse={() => {}}
+                inline
                 tab={trayTab}
                 onTabChange={setTrayTab}
                 template={template}

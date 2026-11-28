@@ -47,6 +47,8 @@ type PreviewStyleTrayProps = {
   expanded: boolean;
   onExpand: () => void;
   onCollapse: () => void;
+  /** Render inline without BottomSheet wrapper (for iPad inspector) */
+  inline?: boolean;
   tab: PreviewTrayTab;
   onTabChange: (tab: PreviewTrayTab) => void;
   template: ReportTemplateId;
@@ -82,6 +84,7 @@ export function PreviewStyleTray({
   expanded,
   onExpand,
   onCollapse,
+  inline = false,
   tab,
   onTabChange,
   template,
@@ -284,13 +287,9 @@ export function PreviewStyleTray({
         </View>
       ) : null}
 
-      <BottomSheet
-        visible={expanded}
-        onClose={onCollapse}
-        dragHandleOnly
-        maxHeight={Math.round(windowHeight * 0.82)}
-      >
-        {lockedPending && tab === 'templates' ? (
+      {inline ? (
+        <>
+          {lockedPending && tab === 'templates' ? (
           <ProLockHeader
             label={activeOption.label}
             hint={activeOption.hint}
@@ -386,7 +385,112 @@ export function PreviewStyleTray({
             </View>
           </View>
         )}
-      </BottomSheet>
+        </>
+      ) : (
+        <BottomSheet
+          visible={expanded}
+          onClose={onCollapse}
+          dragHandleOnly
+          maxHeight={Math.round(windowHeight * 0.82)}
+        >
+          {lockedPending && tab === 'templates' ? (
+            <ProLockHeader
+              label={activeOption.label}
+              hint={activeOption.hint}
+              onCollapse={onCollapse}
+            />
+          ) : (
+            <View style={styles.sheetHeader}>
+              <Text variant="h3" color={colors.textPrimary}>
+                {tab === 'templates' ? t('preview.chooseLayout') : tab === 'colour' ? t('preview.tabColour') : t('preview.tabSections')}
+              </Text>
+              {tab === 'templates' ? (
+                <Text variant="caption" color={colors.textSecondary}>
+                  {t('preview.layoutsCount', { total: REPORT_TEMPLATES.length, pro: proCount })}
+                </Text>
+              ) : null}
+            </View>
+          )}
+
+          <SegmentedTabs tab={tab} onChange={onTabChange} />
+
+          <ScrollView
+            style={{ maxHeight: Math.round(windowHeight * 0.5) }}
+            contentContainerStyle={{ paddingBottom: spacing.md, gap: spacing.md }}
+            showsVerticalScrollIndicator={false}
+          >
+            {tab === 'templates' ? (
+              <TemplatesTab
+                filter={tradeFilter}
+                onFilter={onTradeFilter}
+                templates={filteredTemplates}
+                activeId={activeId}
+                isPro={isPro}
+                accentColor={accentColor}
+                onSelect={onSelectTemplate}
+              />
+            ) : null}
+            {tab === 'colour' ? (
+              <ColourTab
+                accentColor={accentColor}
+                usingBrandColour={usingBrandColour}
+                businessInitial={sectionMeta.businessInitial}
+                isPro={isPro}
+                coverDesign={coverDesign}
+                onBrandColour={onBrandColour}
+                onAccentSwatch={onAccentSwatch}
+                onCustomAccent={onCustomAccent}
+                onCoverDesign={onCoverDesign}
+                onLocked={onColourLocked}
+              />
+            ) : null}
+            {tab === 'sections' ? (
+              <SectionsTab
+                order={sectionOrder}
+                sections={sections}
+                meta={sectionMeta}
+                isPro={isPro}
+                onToggle={onToggleSection}
+                onMove={onMoveSection}
+                onLocked={onReviewLocked}
+              />
+            ) : null}
+          </ScrollView>
+
+          {lockedPending ? (
+            <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+              <Button
+                label={t('preview.unlockPro')}
+                variant="accent"
+                onPress={onUnlockPro}
+                icon={<Ionicons name="sparkles" size={18} color={colors.textInverse} />}
+              />
+              <Text variant="caption" color={colors.textTertiary} style={{ textAlign: 'center' }}>
+                {t('preview.unlockProHint')}
+              </Text>
+              <Button label={t('preview.useFreeLayout')} variant="secondary" onPress={onUseFreeLayout} />
+            </View>
+          ) : (
+            <View style={[styles.sheetFooter, { marginTop: spacing.sm }]}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="bodyMedium" color={colors.textPrimary} numberOfLines={1}>
+                  {activeOption.label}
+                </Text>
+                <Text variant="caption" color={activeIsFree ? '#127A36' : colors.textSecondary}>
+                  {activeIsFree ? t('preview.metaFreeSelected') : t('preview.metaProSelected')}
+                </Text>
+              </View>
+              <View style={{ flex: 1.2 }}>
+                <Button
+                  label={ctaLabel}
+                  onPress={onCreatePdf}
+                  icon={<Ionicons name="document-text-outline" size={18} color={colors.textInverse} />}
+                />
+              </View>
+            </View>
+          )}
+        </BottomSheet>
+      )}
     </>
   );
 }
