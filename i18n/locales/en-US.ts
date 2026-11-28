@@ -788,6 +788,7 @@ const enUS = {
     invoiceTitle: 'Invoice preview',
     sendQuote: 'Send quote',
     sendInvoice: 'Send invoice',
+    sendReport: 'Send report',
     checkQuote: 'Check your quote before sending.',
     checkInvoice: 'Check your invoice before sending.',
     preparedFor: 'Prepared for',

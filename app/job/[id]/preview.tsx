@@ -326,8 +326,10 @@ export default function ReportPreviewScreen() {
   const ctaLabel = (() => {
     if (documentType === 'quote') return t('preview.sendQuote');
     if (documentType === 'invoice') return t('preview.sendInvoice');
+    // For reports: show appropriate action based on state
     if (reportState === 'none') return t('preview.createPdf');
     if (reportState === 'stale' || templateMismatch) return t('preview.updateReport');
+    if (reportState === 'fresh') return t('preview.sendReport');
     return t('preview.regenerateReport');
   })();
 
