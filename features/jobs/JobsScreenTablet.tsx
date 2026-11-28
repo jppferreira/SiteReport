@@ -212,23 +212,20 @@ export function JobsScreenTablet() {
         >
           <View style={styles.headerBlock}>
             <View style={[styles.headerRow, { justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md }]}>
-              <Text variant="largeTitle" style={{ fontWeight: '700' }}>{t('tabs.jobs')}</Text>
+              <Text variant="display" style={{ fontWeight: '700', fontSize: 32 }}>{t('tabs.jobs')}</Text>
               <Pressable
                 onPress={() => router.push('/job/new')}
                 accessibilityRole="button"
                 accessibilityLabel={t('jobs.newJob')}
-                style={[
-                  styles.newJobButton,
-                  {
-                    backgroundColor: colors.accent,
-                    borderRadius: radius.pill,
-                    paddingVertical: spacing.xs,
-                    paddingHorizontal: spacing.md,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: spacing.xs,
-                  },
-                ]}
+                style={{
+                  backgroundColor: colors.accent,
+                  borderRadius: 20,
+                  paddingVertical: spacing.xs,
+                  paddingHorizontal: spacing.md,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: spacing.xs,
+                }}
               >
                 <Ionicons name="add" size={18} color={colors.accentOnAccent} />
                 <Text variant="bodyMedium" style={{ color: colors.accentOnAccent, fontWeight: '600' }}>

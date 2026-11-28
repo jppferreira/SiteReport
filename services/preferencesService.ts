@@ -49,8 +49,8 @@ export type AppPreferences = {
   coverDesign: CoverDesignId;
   /** Annotated photo cards: stacked full width, or image beside the note cards. */
   photoAnnotationLayout: PhotoAnnotationLayout;
-  /** Section photo list: full-width cards with notes, or compact thumbnails. */
-  photoBrowseLayout: PhotoBrowseLayout;
+  /** Section photo list: full-width cards with notes, or compact thumbnails. Undefined resolves to tablet/phone default. */
+  photoBrowseLayout?: PhotoBrowseLayout;
   /** When on and a review URL is set, the PDF ends with a review card. */
   includeReviewLink: boolean;
   /** Which modular PDF blocks print. */

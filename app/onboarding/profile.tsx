@@ -101,11 +101,11 @@ export default function OnboardingProfile() {
       showBadge={false}
       progressVariant="dots"
       keyboardAvoiding
-      ctaLabel={breakpoint.isTablet ? undefined : t('onboarding.profileCta')}
-      ctaLoading={breakpoint.isTablet ? undefined : busy}
-      onCta={breakpoint.isTablet ? undefined : () => finish('/job/new', true)}
-      secondaryLabel={breakpoint.isTablet ? undefined : t('onboarding.profileSkip')}
-      onSecondary={breakpoint.isTablet ? undefined : () => finish('/(tabs)/jobs', false)}
+      ctaLabel={breakpoint.isTablet ? '' : t('onboarding.profileCta')}
+      ctaLoading={busy}
+      onCta={() => finish('/job/new', true)}
+      secondaryLabel={breakpoint.isTablet ? '' : t('onboarding.profileSkip')}
+      onSecondary={() => finish('/(tabs)/jobs', false)}
     >
       <CenteredCard surface={breakpoint.isTablet}>
         <OnboardingHeading title={t('onboarding.profileTitle')} subtitle={t('onboarding.profileSubtitle')} />
