@@ -168,23 +168,23 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
         {/* Customer/Address/Job Card */}
         {job && (
           <Card style={{ backgroundColor: colors.surfaceSunken, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm }}>
-            {job.clientName && (
+            {job.customerName && (
               <View>
                 <Text variant="caption" color={colors.textSecondary}>
                   Customer
                 </Text>
                 <Text variant="body" style={{ marginTop: 2 }}>
-                  {job.clientName}
+                  {job.customerName}
                 </Text>
               </View>
             )}
-            {job.siteAddress && (
+            {job.address && (
               <View>
                 <Text variant="caption" color={colors.textSecondary}>
                   Address
                 </Text>
                 <Text variant="body" style={{ marginTop: 2 }}>
-                  {job.siteAddress}
+                  {job.address}
                 </Text>
               </View>
             )}
@@ -202,11 +202,11 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
         {/* Send Button */}
         {doc.kind !== 'report' && (
           <Button
-            label={doc.kind === 'invoice' ? t('documents.sendInvoice') : t('documents.sendQuote')}
+            label={doc.kind === 'invoice' ? t('preview.sendInvoice') : t('preview.sendQuote')}
             variant="accent"
             onPress={() => {
               onClose();
-              router.push(`/document/${doc.id}/send`);
+              router.push({ pathname: '/document/preview', params: { id: doc.id } });
             }}
             icon={<Ionicons name="send" size={18} color={colors.textInverse} />}
             fullWidth
@@ -340,66 +340,122 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
             <Text variant="bodyMedium" style={{ fontWeight: '600', marginBottom: spacing.xs }}>
               Update Status
             </Text>
+            <Text variant="caption" color={colors.textSecondary} style={{ marginBottom: spacing.xs }}>
+              Tap to change
+            </Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-              {doc.kind === 'quote' && status !== 'sent' && (
-                <Pressable
-                  onPress={() => {
-                    // Mark as sent
-                  }}
-                  style={{
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
-                    backgroundColor: colors.surfaceSunken,
-                    borderRadius: radius.md,
-                  }}
-                >
-                  <Text variant="caption">Mark as sent</Text>
-                </Pressable>
+              {doc.kind === 'quote' && (
+                <>
+                  <Pressable
+                    onPress={async () => {
+                      await documentsRepository.markSent(doc.id);
+                      await load();
+                    }}
+                    style={[
+                      {
+                        paddingHorizontal: spacing.md,
+                        paddingVertical: spacing.sm,
+                        borderRadius: radius.pill,
+                        borderWidth: 1,
+                      },
+                      status === 'sent'
+                        ? { backgroundColor: colors.accentSoft, borderColor: colors.accent }
+                        : { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text variant="caption" color={status === 'sent' ? colors.accent : colors.textSecondary}>
+                      Sent
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={async () => {
+                      await documentsRepository.markAccepted(doc.id);
+                      await load();
+                    }}
+                    style={[
+                      {
+                        paddingHorizontal: spacing.md,
+                        paddingVertical: spacing.sm,
+                        borderRadius: radius.pill,
+                        borderWidth: 1,
+                      },
+                      status === 'accepted'
+                        ? { backgroundColor: colors.accentSoft, borderColor: colors.accent }
+                        : { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text variant="caption" color={status === 'accepted' ? colors.accent : colors.textSecondary}>
+                      Accepted
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={async () => {
+                      await documentsRepository.markDeclined(doc.id);
+                      await load();
+                    }}
+                    style={[
+                      {
+                        paddingHorizontal: spacing.md,
+                        paddingVertical: spacing.sm,
+                        borderRadius: radius.pill,
+                        borderWidth: 1,
+                      },
+                      status === 'declined'
+                        ? { backgroundColor: colors.accentSoft, borderColor: colors.accent }
+                        : { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text variant="caption" color={status === 'declined' ? colors.accent : colors.textSecondary}>
+                      Declined
+                    </Text>
+                  </Pressable>
+                </>
               )}
-              {doc.kind === 'quote' && status === 'sent' && (
-                <Pressable
-                  onPress={() => {
-                    // Mark as accepted
-                  }}
-                  style={{
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
-                    backgroundColor: colors.surfaceSunken,
-                    borderRadius: radius.md,
-                  }}
-                >
-                  <Text variant="caption">Mark as accepted</Text>
-                </Pressable>
-              )}
-              {doc.kind === 'invoice' && status !== 'sent' && (
-                <Pressable
-                  onPress={() => {
-                    // Mark as sent
-                  }}
-                  style={{
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
-                    backgroundColor: colors.surfaceSunken,
-                    borderRadius: radius.md,
-                  }}
-                >
-                  <Text variant="caption">Mark as sent</Text>
-                </Pressable>
-              )}
-              {doc.kind === 'invoice' && status !== 'paid' && (
-                <Pressable
-                  onPress={() => {
-                    // Mark as paid
-                  }}
-                  style={{
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
-                    backgroundColor: colors.surfaceSunken,
-                    borderRadius: radius.md,
-                  }}
-                >
-                  <Text variant="caption">Mark as paid</Text>
-                </Pressable>
+              {doc.kind === 'invoice' && (
+                <>
+                  <Pressable
+                    onPress={async () => {
+                      await documentsRepository.markSent(doc.id);
+                      await load();
+                    }}
+                    style={[
+                      {
+                        paddingHorizontal: spacing.md,
+                        paddingVertical: spacing.sm,
+                        borderRadius: radius.pill,
+                        borderWidth: 1,
+                      },
+                      status === 'sent'
+                        ? { backgroundColor: colors.accentSoft, borderColor: colors.accent }
+                        : { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text variant="caption" color={status === 'sent' ? colors.accent : colors.textSecondary}>
+                      Sent
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={async () => {
+                      await documentsRepository.markPaid(doc.id);
+                      await load();
+                    }}
+                    style={[
+                      {
+                        paddingHorizontal: spacing.md,
+                        paddingVertical: spacing.sm,
+                        borderRadius: radius.pill,
+                        borderWidth: 1,
+                      },
+                      status === 'paid'
+                        ? { backgroundColor: colors.accentSoft, borderColor: colors.accent }
+                        : { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text variant="caption" color={status === 'paid' ? colors.accent : colors.textSecondary}>
+                      Paid
+                    </Text>
+                  </Pressable>
+                </>
               )}
             </View>
           </Card>

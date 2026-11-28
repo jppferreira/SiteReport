@@ -3,6 +3,7 @@ import React from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Button, Screen, Text, TextButton } from '@/components';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { fontFamily, useTheme } from '@/theme';
 
 import { StepDots } from './StepDots';
@@ -41,6 +42,7 @@ export function OnboardingScreen({
   keyboardAvoiding = false,
 }: OnboardingScreenProps) {
   const { colors, spacing, radius } = useTheme();
+  const breakpoint = useTabletBreakpoint();
   const progress = Math.min(1, Math.max(0, step / totalSteps));
   const useDots = progressVariant === 'dots';
 
@@ -77,7 +79,7 @@ export function OnboardingScreen({
           {secondaryLabel && onSecondary ? (
             <TextButton label={secondaryLabel} onPress={onSecondary} tone="accent" disabled={ctaLoading} />
           ) : null}
-          {useDots ? (
+          {useDots && !breakpoint.isTablet ? (
             <View style={styles.dotsFooter}>
               <StepDots step={step} totalSteps={totalSteps} />
             </View>

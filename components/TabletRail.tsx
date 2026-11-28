@@ -187,8 +187,9 @@ export function TabletRail() {
             <Text
               variant="caption"
               color={accountTextColor}
-              numberOfLines={1}
-              style={{ marginTop: spacing.xxs }}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              style={{ marginTop: spacing.xxs, textAlign: 'center' }}
             >
               {t('rail.account')}
             </Text>

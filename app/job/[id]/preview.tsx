@@ -509,6 +509,7 @@ export default function ReportPreviewScreen() {
                 onShare={() => void handleShare()}
                 tradeFilter={tradeFilter}
                 onTradeFilter={setTradeFilter}
+                photoLayout={photoLayout}
               />
             )}
           </ScrollView>

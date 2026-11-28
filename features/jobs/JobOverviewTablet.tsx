@@ -71,6 +71,9 @@ export function JobOverviewTablet({
   const reportComplete = progress === 1;
 
   const statusBadge = deriveJobStatusBadge(job, reportComplete, t);
+  
+  // Title-case the badge label for display
+  const displayBadgeLabel = statusBadge.label.charAt(0).toUpperCase() + statusBadge.label.slice(1).toLowerCase();
 
   // Calculate total from pricing if available
   const totalPence = documents
@@ -93,7 +96,7 @@ export function JobOverviewTablet({
         <Text variant="h2" numberOfLines={1} style={{ flex: 1 }}>
           {job.title}
         </Text>
-        <StatusBadge label={statusBadge.label} tone={statusBadge.tone} />
+        <StatusBadge label={displayBadgeLabel} tone={statusBadge.tone} />
         <View
           style={{
             backgroundColor: colors.surfaceSunken,
@@ -141,73 +144,28 @@ export function JobOverviewTablet({
         </View>
       </Card>
 
-      {/* ONE Stats Card with Six Icon Rows */}
-      <Card
-        style={{
-          backgroundColor: colors.surface,
-          borderRadius: radius.lg,
-          padding: spacing.md,
-          gap: spacing.xs,
-        }}
-      >
+      {/* Stats in 2-column grid */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
         {stats.slice(0, 6).map((stat) => (
-          <View
+          <Card
             key={stat.id}
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.sm,
-              paddingVertical: spacing.xs,
+              width: 'calc(50% - 6px)' as any,
+              backgroundColor: colors.surface,
+              borderRadius: radius.lg,
+              padding: spacing.md,
+              gap: spacing.xs,
             }}
           >
-            <Ionicons
-              name={
-                stat.id === 'photos'
-                  ? 'images-outline'
-                  : stat.id === 'measure'
-                    ? 'resize-outline'
-                    : stat.id === 'checklist'
-                      ? 'list-outline'
-                      : stat.id === 'notes'
-                        ? 'document-text-outline'
-                        : stat.id === 'signature'
-                          ? 'create-outline'
-                          : 'cash-outline'
-              }
-              size={20}
-              color={colors.textSecondary}
-            />
-            <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
+            <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
               {stat.title}
             </Text>
-            <Text variant="bodyMedium" numberOfLines={1}>
+            <Text variant="h3" numberOfLines={1}>
               {stat.subtitle}
             </Text>
-          </View>
+          </Card>
         ))}
-        {totalPence > 0 && (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.sm,
-              paddingVertical: spacing.xs,
-              borderTopWidth: StyleSheet.hairlineWidth,
-              borderTopColor: colors.border,
-              marginTop: spacing.xs,
-              paddingTop: spacing.sm,
-            }}
-          >
-            <Ionicons name="cash-outline" size={20} color={colors.textSecondary} />
-            <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
-              Total
-            </Text>
-            <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
-              {formatPence(totalPence)}
-            </Text>
-          </View>
-        )}
-      </Card>
+      </View>
 
       {/* Template Card */}
       <Card
@@ -254,7 +212,7 @@ export function JobOverviewTablet({
       {/* Documents Timeline */}
       <View style={{ gap: spacing.md }}>
         <View style={styles.timelineHeader}>
-          <Text variant="h3">{t('jobs.segmentReport')}</Text>
+          <Text variant="h3">Documents</Text>
           <IconButton
             name="add-circle-outline"
             size={24}
@@ -277,12 +235,13 @@ export function JobOverviewTablet({
             </Text>
           </Card>
         ) : (
-          <View style={{ gap: spacing.sm }}>
-            {sortedDocs.map((doc) => (
+          <View style={{ flexDirection: 'column' }}>
+            {sortedDocs.map((doc, index) => (
               <DocumentTimelineRow
                 key={doc.id}
                 document={doc}
                 isPro={isPro}
+                isLast={index === sortedDocs.length - 1}
                 onPress={() => onOpenDocument(doc.id)}
                 onConvertQuote={onConvertQuote}
                 onMarkPaid={onMarkPaid}
@@ -299,6 +258,7 @@ export function JobOverviewTablet({
 type DocumentTimelineRowProps = {
   document: TradeDocument;
   isPro: boolean;
+  isLast: boolean;
   onPress: () => void;
   onConvertQuote: (id: string) => void;
   onMarkPaid: (id: string) => void;
@@ -307,6 +267,7 @@ type DocumentTimelineRowProps = {
 
 function DocumentTimelineRow({
   document,
+  isLast,
   onPress,
   onMarkPaid,
   onRemind,
@@ -345,7 +306,7 @@ function DocumentTimelineRow({
   return (
     <View style={{ flexDirection: 'row', gap: spacing.sm }}>
       {/* Timeline connector */}
-      <View style={{ alignItems: 'center', paddingTop: spacing.md }}>
+      <View style={{ alignItems: 'center', paddingTop: spacing.md, width: 20 }}>
         <View
           style={{
             width: 20,
@@ -358,13 +319,23 @@ function DocumentTimelineRow({
         >
           <Ionicons name="checkmark" size={12} color={colors.accentOnAccent} />
         </View>
+        {/* Vertical connector line - hide for last item */}
+        {!isLast && (
+          <View
+            style={{
+              width: 2,
+              flex: 1,
+              backgroundColor: colors.border,
+              marginTop: spacing.xs,
+            }}
+          />
+        )}
       </View>
 
       {/* Document card */}
       <Card
         onPress={onPress}
         style={{
-          ...styles.docRow,
           flex: 1,
           backgroundColor: colors.surface,
           borderRadius: radius.md,

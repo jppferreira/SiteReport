@@ -75,9 +75,11 @@ export function useTabletBreakpoint(): TabletBreakpoint {
 /**
  * Returns true when the device is an iPad (iOS) or a tablet-sized screen (Android/Web).
  * Useful for one-time checks during render.
+ * Aligns with the hook's rule: min(w,h) >= 600 AND width >= 700.
  */
 export function isTabletDevice(): boolean {
   if (Platform.OS === 'ios' && Platform.isPad) return true;
-  const { width } = Dimensions.get('window');
-  return width >= 768;
+  const { width, height } = Dimensions.get('window');
+  const narrowDimension = Math.min(width, height);
+  return narrowDimension >= 600 && width >= 700;
 }

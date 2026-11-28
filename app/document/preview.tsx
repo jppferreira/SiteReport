@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -23,6 +23,7 @@ import {
   DEFAULT_COMMERCIAL_TEMPLATE,
   DEFAULT_REPORT_TEMPLATE,
   documentRequiresPro,
+  formatPence,
   normalizeCommercialTemplateId,
   type CommercialTemplateId,
   type TradeDocument,
@@ -39,6 +40,7 @@ import { getPreferences, savePreferences } from '@/services/preferencesService';
 import { shareFile } from '@/services/shareService';
 import { useTheme } from '@/theme';
 import { getLayoutTokens } from '@/theme/layoutTokens';
+import { formatDate } from '@/utils/format';
 import { goBack } from '@/utils/goBack';
 import { logger } from '@/utils/logger';
 
@@ -205,61 +207,172 @@ export default function CommercialDocumentPreviewScreen() {
   const footerPad = Math.max(insets.bottom, spacing.md);
 
   if (breakpoint.isTablet) {
-    // iPad layout: PDF canvas left, inspector panel right
+    // iPad layout: PDF canvas left (centered), inspector panel right
+    const templateOptions = [
+      { id: 'classic' as const, label: 'Classic', description: 'Accent bar letterhead with a soft table header.' },
+      { id: 'bold' as const, label: 'Bold', description: 'Dark letterhead, zebra rows, and a filled total.' },
+      { id: 'minimal' as const, label: 'Minimal', description: 'Clean type and hairline rules.' },
+    ];
+    
+    const statusValue = doc.status === 'draft' ? 'Draft' : doc.status === 'sent' ? 'Sent' : doc.status === 'accepted' ? 'Accepted' : doc.status === 'declined' ? 'Declined' : doc.status === 'paid' ? 'Paid' : 'Draft';
+    const statusColor = doc.status === 'paid' || doc.status === 'accepted' ? colors.accent : colors.textSecondary;
+
     return (
       <Screen edges={['top', 'left', 'right']}>
         <NavigationHeader title={screenTitle} onBack={() => goBack(`/document/${doc.id}`)} />
 
         <View style={[styles.body, { backgroundColor: colors.surfaceSunken, flexDirection: 'row' }]}>
-          {/* PDF preview pane */}
-          <View style={styles.pdfPane}>
+          {/* PDF preview pane - centered */}
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl }}>
             {loading || !reportDoc ? (
               <LoadingState label={t('preview.preparing')} />
             ) : (
-              <HtmlReportPreview html={html} />
+              <View style={{ width: '100%', maxWidth: layout.contentMaxWidth, flex: 1 }}>
+                <HtmlReportPreview html={html} />
+              </View>
             )}
           </View>
 
           {/* Inspector panel */}
-          <View
+          <ScrollView
             style={[
               styles.inspector,
               {
                 width: layout.inspector,
-                padding: layout.panePadding,
                 backgroundColor: colors.background,
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderLeftColor: colors.border,
-                paddingBottom: Math.max(insets.bottom, spacing.md),
-                gap: spacing.md,
               },
             ]}
+            contentContainerStyle={{
+              padding: layout.panePadding,
+              paddingBottom: Math.max(insets.bottom, spacing.md),
+              gap: spacing.lg,
+            }}
           >
-            <Text variant="label" color={colors.textSecondary}>
-              {checkHint}
-            </Text>
+            {/* Template heading */}
+            <View>
+              <Text variant="h2" color={colors.textPrimary}>
+                Template
+              </Text>
+            </View>
 
-            <CommercialTemplatePicker
-              value={commercialTemplate}
-              onChange={handleTemplateChange}
-              accentColor={colors.accentPressed}
-            />
+            {/* Vertical template cards */}
+            <View style={{ gap: spacing.sm }}>
+              {templateOptions.map((option) => {
+                const active = option.id === commercialTemplate;
+                return (
+                  <Pressable
+                    key={option.id}
+                    onPress={() => handleTemplateChange(option.id)}
+                    style={[
+                      {
+                        padding: spacing.md,
+                        borderRadius: radius.lg,
+                        borderWidth: active ? 2 : 1,
+                        borderColor: active ? colors.accent : colors.border,
+                        backgroundColor: active ? colors.accentSoft : colors.surface,
+                        gap: spacing.xs,
+                      },
+                    ]}
+                  >
+                    {/* Thumbnail placeholder */}
+                    <View
+                      style={{
+                        height: 80,
+                        borderRadius: radius.sm,
+                        backgroundColor: colors.surfaceSunken,
+                        marginBottom: spacing.xs,
+                      }}
+                    />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text variant="bodyMedium" color={colors.textPrimary}>
+                        {option.label}
+                      </Text>
+                      {active && <Ionicons name="checkmark-circle" size={20} color={colors.accent} />}
+                    </View>
+                    <Text variant="caption" color={colors.textSecondary}>
+                      {option.description}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
 
-            <Text variant="caption" color={colors.textSecondary}>
-              {reviewHint}
-            </Text>
+            {/* Divider */}
+            <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border }} />
+
+            {/* Status, Prepared for, Address, Total */}
+            <View style={{ gap: spacing.md }}>
+              <View>
+                <Text variant="caption" color={colors.textSecondary} style={{ marginBottom: 4 }}>
+                  Status
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+                  <View
+                    style={{
+                      paddingHorizontal: spacing.sm,
+                      paddingVertical: 4,
+                      borderRadius: radius.pill,
+                      backgroundColor: colors.surfaceSunken,
+                    }}
+                  >
+                    <Text variant="caption" color={statusColor} style={{ fontWeight: '600' }}>
+                      {statusValue}
+                    </Text>
+                  </View>
+                </View>
+                <Text variant="caption" color={colors.textTertiary} style={{ marginTop: 4 }}>
+                  {doc.status === 'draft' ? 'Not sent yet. Review, then share with the PDF, or tap Accepted when they accept.' : doc.sentAt ? `Sent on ${formatDate(doc.sentAt)}` : 'Review and send.'}
+                </Text>
+              </View>
+
+              {customerName && (
+                <View>
+                  <Text variant="caption" color={colors.textSecondary} style={{ marginBottom: 4 }}>
+                    Prepared for
+                  </Text>
+                  <Text variant="body" color={colors.textPrimary}>
+                    {customerName}
+                  </Text>
+                </View>
+              )}
+
+              {reportDoc?.htmlInput.job.address && (
+                <View>
+                  <Text variant="caption" color={colors.textSecondary} style={{ marginBottom: 4 }}>
+                    Address
+                  </Text>
+                  <Text variant="body" color={colors.textPrimary}>
+                    {reportDoc.htmlInput.job.address}
+                  </Text>
+                </View>
+              )}
+
+              {doc.totalPence != null && (
+                <View>
+                  <Text variant="caption" color={colors.textSecondary} style={{ marginBottom: 4 }}>
+                    Total
+                  </Text>
+                  <Text variant="h3" color={colors.textPrimary}>
+                    {formatPence(doc.totalPence)}
+                  </Text>
+                </View>
+              )}
+            </View>
 
             <View style={{ flex: 1 }} />
 
-            <View style={{ gap: spacing.sm }}>
+            {/* Footer buttons */}
+            <View style={{ gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.md }}>
               <Button
                 variant="secondary"
-                label={t('documents.actionEdit')}
+                label={t('common.edit')}
                 icon={<Ionicons name="create-outline" size={20} color={colors.textPrimary} />}
                 onPress={handleEdit}
                 disabled={sending}
                 fullWidth
-                style={{ borderRadius: radius.pill, borderWidth: 1.5 }}
+                style={{ borderRadius: radius.pill }}
               />
               <Button
                 variant="accent"
@@ -272,7 +385,7 @@ export default function CommercialDocumentPreviewScreen() {
                 style={{ borderRadius: radius.pill, backgroundColor: colors.accentPressed }}
               />
             </View>
-          </View>
+          </ScrollView>
         </View>
 
         <DidYouSendItSheet

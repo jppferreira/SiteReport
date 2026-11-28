@@ -27,6 +27,7 @@ import {
   TRAY_COVER_STYLES,
 } from '@/models';
 import { REPORT_TEMPLATES } from '@/services/pdfService';
+import { getPreferences, savePreferences } from '@/services/preferencesService';
 import { useTheme } from '@/theme';
 import { ACCENT_PRESETS, accentSwatchInk, DEFAULT_ACCENT, parseAccentHex } from '@/utils/accentColor';
 
@@ -54,6 +55,7 @@ type PreviewStyleTrayProps = {
   template: ReportTemplateId;
   pendingProTemplate: ReportTemplateId | null;
   onSelectTemplate: (id: ReportTemplateId) => void;
+  photoLayout?: string;
   onUnlockPro: () => void;
   onColourLocked: () => void;
   onReviewLocked: () => void;
@@ -289,102 +291,212 @@ export function PreviewStyleTray({
 
       {inline ? (
         <>
-          {lockedPending && tab === 'templates' ? (
-          <ProLockHeader
-            label={activeOption.label}
-            hint={activeOption.hint}
-            onCollapse={onCollapse}
-          />
-        ) : (
-          <View style={styles.sheetHeader}>
-            <Text variant="h3" color={colors.textPrimary}>
-              {tab === 'templates' ? t('preview.chooseLayout') : tab === 'colour' ? t('preview.tabColour') : t('preview.tabSections')}
+          {/* Eyebrow + Heading */}
+          <View style={{ gap: spacing.xs, marginBottom: spacing.sm }}>
+            <Text variant="overline" color={colors.textSecondary} style={{ letterSpacing: 0.5 }}>
+              STYLE
             </Text>
+            <Text variant="h2" color={colors.textPrimary}>
+              Report style
+            </Text>
+          </View>
+
+          <SegmentedTabs tab={tab} onChange={onTabChange} />
+
+          {/* Trade filter chips for templates tab */}
+          {tab === 'templates' && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: spacing.sm }}>
+              {[
+                { key: 'all' as const, label: t('preview.filterAll') },
+                { key: 'plumbing' as const, label: t('preview.filterPlumbing') },
+                { key: 'electrical' as const, label: t('preview.filterElectrical') },
+                { key: 'kitchens' as const, label: t('preview.filterKitchens') },
+              ].map((chip) => {
+                const active = chip.key === tradeFilter;
+                return (
+                  <Pressable
+                    key={chip.key}
+                    onPress={() => onTradeFilter(chip.key)}
+                    style={[
+                      {
+                        paddingHorizontal: 14,
+                        paddingVertical: 8,
+                        borderRadius: 999,
+                      },
+                      active
+                        ? { backgroundColor: colors.ctaDark }
+                        : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                    ]}
+                  >
+                    <Text variant="caption" color={active ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '600' }}>
+                      {chip.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          )}
+
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: spacing.md, gap: spacing.md }}
+            showsVerticalScrollIndicator={false}
+          >
             {tab === 'templates' ? (
-              <Text variant="caption" color={colors.textSecondary}>
-                {t('preview.layoutsCount', { total: REPORT_TEMPLATES.length, pro: proCount })}
-              </Text>
+              <View style={{ gap: spacing.md }}>
+                {/* Choose a layout heading with count */}
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                  <Text variant="bodyMedium" color={colors.textPrimary}>
+                    Choose a layout
+                  </Text>
+                  <Text variant="caption" color={colors.textSecondary}>
+                    {filteredTemplates.length} layouts · {proCount} Pro
+                  </Text>
+                </View>
+
+                {/* 2-column layout grid */}
+                <View style={styles.grid}>
+                  {filteredTemplates.map((option) => {
+                    const active = option.id === activeId;
+                    const locked = !isPro && !isFreeReportTemplate(option.id);
+                    const free = isFreeReportTemplate(option.id);
+                    return (
+                      <Pressable
+                        key={option.id}
+                        onPress={() => onSelectTemplate(option.id)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        style={styles.gridCard}
+                      >
+                        <View
+                          style={[
+                            styles.gridThumb,
+                            {
+                              borderColor: active ? colors.accent : colors.border,
+                              borderWidth: active ? 2 : 1,
+                            },
+                          ]}
+                        >
+                          <LayoutThumb template={option.id} accent={accentColor} />
+                          {active ? (
+                            <View style={[styles.checkBadge, { backgroundColor: colors.accent }]}>
+                              <Ionicons name="checkmark" size={12} color={colors.textInverse} />
+                            </View>
+                          ) : null}
+                          {locked ? (
+                            <View style={[styles.proBadge, { backgroundColor: colors.ctaDark }]}>
+                              <Ionicons name="lock-closed" size={9} color={colors.textInverse} />
+                              <Text variant="caption" color={colors.textInverse} style={styles.pillText}>
+                                {t('reports.templatePickerProBadge')}
+                              </Text>
+                            </View>
+                          ) : null}
+                        </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <Text variant="bodyMedium" color={colors.textPrimary} numberOfLines={1} style={{ flex: 1 }}>
+                            {option.label}
+                          </Text>
+                          {active ? (
+                            <Text variant="caption" color={colors.accent} style={{ fontWeight: '600' }}>
+                              {free ? 'Free' : ''} · selected
+                            </Text>
+                          ) : null}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                {/* Before & after photos toggle */}
+                <View>
+                  <Text variant="bodyMedium" color={colors.textPrimary} style={{ marginBottom: spacing.sm }}>
+                    Before & after photos
+                  </Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Pressable
+                      onPress={() => {
+                        const prefs = getPreferences();
+                        void prefs.then((p) => savePreferences({ ...p, photoAnnotationLayout: 'fullWidth' }));
+                      }}
+                      style={[
+                        {
+                          flex: 1,
+                          height: 38,
+                          borderRadius: 10,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        },
+                        photoLayout === 'fullWidth'
+                          ? { backgroundColor: colors.ctaDark }
+                          : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                      ]}
+                    >
+                      <Text variant="caption" color={photoLayout === 'fullWidth' ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '500' }}>
+                        Full width
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        const prefs = getPreferences();
+                        void prefs.then((p) => savePreferences({ ...p, photoAnnotationLayout: 'compact' }));
+                      }}
+                      style={[
+                        {
+                          flex: 1,
+                          height: 38,
+                          borderRadius: 10,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        },
+                        photoLayout === 'compact'
+                          ? { backgroundColor: colors.ctaDark }
+                          : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                      ]}
+                    >
+                      <Text variant="caption" color={photoLayout === 'compact' ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '500' }}>
+                        Compact
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
             ) : null}
-          </View>
-        )}
-
-        <SegmentedTabs tab={tab} onChange={onTabChange} />
-
-        <ScrollView
-          style={{ maxHeight: Math.round(windowHeight * 0.5) }}
-          contentContainerStyle={{ paddingBottom: spacing.md, gap: spacing.md }}
-          showsVerticalScrollIndicator={false}
-        >
-          {tab === 'templates' ? (
-            <TemplatesTab
-              filter={tradeFilter}
-              onFilter={onTradeFilter}
-              templates={filteredTemplates}
-              activeId={activeId}
-              isPro={isPro}
-              accentColor={accentColor}
-              onSelect={onSelectTemplate}
-            />
-          ) : null}
-          {tab === 'colour' ? (
-            <ColourTab
-              accentColor={accentColor}
-              usingBrandColour={usingBrandColour}
-              businessInitial={sectionMeta.businessInitial}
-              isPro={isPro}
-              coverDesign={coverDesign}
-              onBrandColour={onBrandColour}
-              onAccentSwatch={onAccentSwatch}
-              onCustomAccent={onCustomAccent}
-              onCoverDesign={onCoverDesign}
-              onLocked={onColourLocked}
-            />
-          ) : null}
-          {tab === 'sections' ? (
-            <SectionsTab
-              order={sectionOrder}
-              sections={sections}
-              meta={sectionMeta}
-              isPro={isPro}
-              onToggle={onToggleSection}
-              onMove={onMoveSection}
-              onLocked={onReviewLocked}
-            />
-          ) : null}
-        </ScrollView>
-
-        {lockedPending ? (
-          <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-            <Button
-              label={t('preview.unlockPro')}
-              variant="accent"
-              onPress={onUnlockPro}
-              icon={<Ionicons name="sparkles" size={18} color={colors.textInverse} />}
-            />
-            <Text variant="caption" color={colors.textTertiary} style={{ textAlign: 'center' }}>
-              {t('preview.unlockProHint')}
-            </Text>
-            <Button label={t('preview.useFreeLayout')} variant="secondary" onPress={onUseFreeLayout} />
-          </View>
-        ) : (
-          <View style={[styles.sheetFooter, { marginTop: spacing.sm }]}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="bodyMedium" color={colors.textPrimary} numberOfLines={1}>
-                {activeOption.label}
-              </Text>
-              <Text variant="caption" color={activeIsFree ? '#127A36' : colors.textSecondary}>
-                {activeIsFree ? t('preview.metaFreeSelected') : t('preview.metaProSelected')}
-              </Text>
-            </View>
-            <View style={{ flex: 1.2 }}>
-              <Button
-                label={ctaLabel}
-                onPress={onCreatePdf}
-                icon={<Ionicons name="document-text-outline" size={18} color={colors.textInverse} />}
+            {tab === 'colour' ? (
+              <ColourTab
+                accentColor={accentColor}
+                usingBrandColour={usingBrandColour}
+                businessInitial={sectionMeta.businessInitial}
+                isPro={isPro}
+                coverDesign={coverDesign}
+                onBrandColour={onBrandColour}
+                onAccentSwatch={onAccentSwatch}
+                onCustomAccent={onCustomAccent}
+                onCoverDesign={onCoverDesign}
+                onLocked={onColourLocked}
               />
-            </View>
+            ) : null}
+            {tab === 'sections' ? (
+              <SectionsTab
+                order={sectionOrder}
+                sections={sections}
+                meta={sectionMeta}
+                isPro={isPro}
+                onToggle={onToggleSection}
+                onMove={onMoveSection}
+                onLocked={onReviewLocked}
+              />
+            ) : null}
+          </ScrollView>
+
+          {/* Pinned footer with Create PDF button */}
+          <View style={{ paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+            <Button
+              label={ctaLabel}
+              onPress={onCreatePdf}
+              icon={<Ionicons name="document-text-outline" size={18} color={colors.textInverse} />}
+              fullWidth
+            />
           </View>
-        )}
         </>
       ) : (
         <BottomSheet
