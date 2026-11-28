@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/lexend';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, LogBox, Platform, StyleSheet } from 'react-native';
@@ -29,6 +29,7 @@ import { loadStoredLocale } from '@/i18n/localePreference';
 import { useI18n } from '@/i18n/useI18n';
 import { refreshEntitlement } from '@/services/entitlementService';
 import { repairStaleSitereportUris } from '@/services/storagePathRepair';
+import { shouldShowTabletRail } from '@/utils/tabletRailRoutes';
 import { ThemeProvider } from '@/theme';
 import { logger } from '@/utils/logger';
 
@@ -52,10 +53,12 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootStackWithRail() {
   const { isTablet } = useTabletBreakpoint();
+  const pathname = usePathname();
+  const showRail = isTablet && shouldShowTabletRail(pathname);
 
   return (
-    <Animated.View style={{ flex: 1, flexDirection: isTablet ? 'row' : 'column' }}>
-      {isTablet && <TabletRail />}
+    <Animated.View style={{ flex: 1, flexDirection: showRail ? 'row' : 'column' }}>
+      {showRail && <TabletRail />}
       <Animated.View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />

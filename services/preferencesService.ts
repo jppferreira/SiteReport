@@ -108,7 +108,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   commercialTemplate: DEFAULT_COMMERCIAL_TEMPLATE,
   coverDesign: DEFAULT_COVER_DESIGN,
   photoAnnotationLayout: 'fullWidth',
-  photoBrowseLayout: 'fullWidth',
+  photoBrowseLayout: undefined,
   includeReviewLink: true,
   reportSections: { ...DEFAULT_REPORT_SECTIONS },
   reportSectionOrder: [...DEFAULT_REPORT_SECTION_ORDER],

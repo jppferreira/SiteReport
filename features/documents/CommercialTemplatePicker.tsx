@@ -62,7 +62,7 @@ export function CommercialTemplatePicker({
                 },
               ]}
             >
-              <Text variant="bodyMedium" color={colors.textPrimary} numberOfLines={1}>
+              <Text variant="bodyMedium" color={colors.textPrimary}>
                 {label}
               </Text>
             </Pressable>
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   chip: {
-    minWidth: 100,
     alignItems: 'center',
     justifyContent: 'center',
   },

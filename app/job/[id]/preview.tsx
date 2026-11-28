@@ -425,6 +425,7 @@ export default function ReportPreviewScreen() {
           <ScrollView
             style={{
               width: layout.inspector,
+              flexGrow: 0,
               flexShrink: 0,
               backgroundColor: colors.background,
               borderLeftWidth: StyleSheet.hairlineWidth,

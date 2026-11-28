@@ -67,12 +67,12 @@ export default function SectionPhotosScreen() {
 
   useEffect(() => {
     getPreferences().then((prefs) => {
-      if (prefs.photoBrowseLayout) {
+      if (prefs.photoBrowseLayout !== undefined) {
         // User has explicitly set a preference, use it
         setBrowseLayout(normalizePhotoBrowseLayout(prefs.photoBrowseLayout));
-      } else if (breakpoint.isTablet) {
-        // No explicit preference and on tablet, default to compact
-        setBrowseLayout('compact');
+      } else {
+        // No explicit preference: default to compact on tablet, fullWidth on phone
+        setBrowseLayout(breakpoint.isTablet ? 'compact' : 'fullWidth');
       }
     });
   }, [breakpoint.isTablet]);

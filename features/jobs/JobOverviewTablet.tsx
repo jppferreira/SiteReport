@@ -245,8 +245,8 @@ function DocumentTimelineRow({
       }}
     >
       <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="bodyMedium">{kindLabel}</Text>
-        <Text variant="caption" color={colors.textSecondary}>
+        <Text variant="bodyMedium" numberOfLines={1}>{kindLabel}</Text>
+        <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
           {statusLabel}
           {document.totalPence != null ? ` · ${formatPence(document.totalPence)}` : ''}
         </Text>
