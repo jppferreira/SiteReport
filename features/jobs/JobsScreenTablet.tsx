@@ -211,14 +211,30 @@ export function JobsScreenTablet() {
           ]}
         >
           <View style={styles.headerBlock}>
-            <View style={[styles.headerRow, { justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }]}>
-              <Text variant="h2">{t('tabs.jobs')}</Text>
-              <IconButton
-                name="add-circle"
-                accessibilityLabel={t('jobs.newJob')}
+            <View style={[styles.headerRow, { justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md }]}>
+              <Text variant="largeTitle" style={{ fontWeight: '700' }}>{t('tabs.jobs')}</Text>
+              <Pressable
                 onPress={() => router.push('/job/new')}
-                size={28}
-              />
+                accessibilityRole="button"
+                accessibilityLabel={t('jobs.newJob')}
+                style={[
+                  styles.newJobButton,
+                  {
+                    backgroundColor: colors.accent,
+                    borderRadius: radius.pill,
+                    paddingVertical: spacing.xs,
+                    paddingHorizontal: spacing.md,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: spacing.xs,
+                  },
+                ]}
+              >
+                <Ionicons name="add" size={18} color={colors.accentOnAccent} />
+                <Text variant="bodyMedium" style={{ color: colors.accentOnAccent, fontWeight: '600' }}>
+                  {t('jobs.newJob')}
+                </Text>
+              </Pressable>
             </View>
 
             <View style={styles.headerRow}>
@@ -692,5 +708,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     height: 32,
+  },
+  newJobButton: {
+    // Styled inline in component
   },
 });

@@ -15,20 +15,18 @@ type TwoColumnCardProps = {
 };
 
 /**
- * Two-column card layout for iPad landscape paywall. In portrait or on phone,
+ * Two-column card layout for iPad (both portrait and landscape). On phone,
  * stacks vertically.
  *
- * Used for: Paywall in landscape.
+ * Used for: Branding, Paywall.
  */
 export function TwoColumnCard({ left, right, testID }: TwoColumnCardProps) {
   const { spacing } = useTheme();
   const breakpoint = useTabletBreakpoint();
   const layout = getLayoutTokens(breakpoint);
 
-  const shouldStack = !breakpoint.isTablet || !breakpoint.isLandscape;
-
-  if (shouldStack) {
-    // Phone or iPad portrait: stack vertically
+  if (!breakpoint.isTablet) {
+    // Phone: stack vertically
     return (
       <View testID={testID} style={{ flex: 1, gap: spacing.xl }}>
         {left}
@@ -37,7 +35,7 @@ export function TwoColumnCard({ left, right, testID }: TwoColumnCardProps) {
     );
   }
 
-  // iPad landscape: two columns
+  // iPad (both portrait and landscape): two columns
   return (
     <View testID={testID} style={[styles.row, { gap: layout.panePadding }]}>
       <View style={styles.column}>{left}</View>

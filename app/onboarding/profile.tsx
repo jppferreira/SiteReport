@@ -3,10 +3,11 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { CenteredCard, FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text } from '@/components';
+import { Button, CenteredCard, FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text } from '@/components';
 import { OnboardingHeading, OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useI18n } from '@/i18n/useI18n';
 import { ensureBusinessDirectory } from '@/services/fileService';
 import { processBusinessLogo } from '@/services/imageService';
@@ -17,6 +18,7 @@ import { useTheme } from '@/theme';
 export default function OnboardingProfile() {
   const { colors, radius, spacing } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
   const { save } = useBusinessProfile();
   const { isPro } = useEntitlement();
 
@@ -99,13 +101,13 @@ export default function OnboardingProfile() {
       showBadge={false}
       progressVariant="dots"
       keyboardAvoiding
-      ctaLabel={t('onboarding.profileCta')}
-      ctaLoading={busy}
-      onCta={() => finish('/job/new', true)}
-      secondaryLabel={t('onboarding.profileSkip')}
-      onSecondary={() => finish('/(tabs)/jobs', false)}
+      ctaLabel={breakpoint.isTablet ? undefined : t('onboarding.profileCta')}
+      ctaLoading={breakpoint.isTablet ? undefined : busy}
+      onCta={breakpoint.isTablet ? undefined : () => finish('/job/new', true)}
+      secondaryLabel={breakpoint.isTablet ? undefined : t('onboarding.profileSkip')}
+      onSecondary={breakpoint.isTablet ? undefined : () => finish('/(tabs)/jobs', false)}
     >
-      <CenteredCard>
+      <CenteredCard surface={breakpoint.isTablet}>
         <OnboardingHeading title={t('onboarding.profileTitle')} subtitle={t('onboarding.profileSubtitle')} />
 
         <View style={{ marginTop: spacing.xl, gap: spacing.lg }}>
@@ -146,6 +148,23 @@ export default function OnboardingProfile() {
             </Text>
           </Pressable>
         </View>
+
+        {breakpoint.isTablet && (
+          <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
+            <Button
+              label={t('onboarding.profileCta')}
+              onPress={() => finish('/job/new', true)}
+              loading={busy}
+              fullWidth
+            />
+            <Button
+              label={t('onboarding.profileSkip')}
+              variant="secondary"
+              onPress={() => finish('/(tabs)/jobs', false)}
+              fullWidth
+            />
+          </View>
+        )}
 
         <PermissionNotice visible={permissionDenied} kind="library" onDismiss={() => setPermissionDenied(false)} />
       </CenteredCard>

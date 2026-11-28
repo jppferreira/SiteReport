@@ -10,6 +10,8 @@ type CenteredCardProps = {
   children: ReactNode;
   /** Max width override. Defaults to contentMaxWidth from layout tokens. */
   maxWidth?: number;
+  /** Add surface background and radius on tablet (for elevated card look). */
+  surface?: boolean;
   /** Optional testID. */
   testID?: string;
 };
@@ -20,8 +22,8 @@ type CenteredCardProps = {
  *
  * Used for: Onboarding, Paywall (portrait), Client Signature, Centered forms.
  */
-export function CenteredCard({ children, maxWidth, testID }: CenteredCardProps) {
-  const { spacing } = useTheme();
+export function CenteredCard({ children, maxWidth, surface = false, testID }: CenteredCardProps) {
+  const { spacing, colors, radius, shadows } = useTheme();
   const breakpoint = useTabletBreakpoint();
   const layout = getLayoutTokens(breakpoint);
 
@@ -44,8 +46,11 @@ export function CenteredCard({ children, maxWidth, testID }: CenteredCardProps) 
           styles.card,
           {
             maxWidth: maxW,
-            paddingHorizontal: layout.panePadding,
+            padding: layout.panePadding,
+            backgroundColor: surface ? colors.surface : undefined,
+            borderRadius: surface ? radius.xl : undefined,
           },
+          surface ? shadows.card : undefined,
         ]}
       >
         {children}
