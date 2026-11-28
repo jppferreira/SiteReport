@@ -6,8 +6,13 @@ import { Dimensions, Platform, ScaledSize } from 'react-native';
  *
  * Trade Report treats devices with:
  * - width >= 768 as tablet (matches iPad Mini 8.3″ portrait at 744pt × 1133pt)
- * - width < 1024 (in portrait) as compact (11″ iPad portrait is 834pt)
- * - width >= 1024 as regular (12.9″ iPad portrait is 1024pt, 11″ landscape is 1194pt)
+ * - Compact: 11″ iPad (834pt narrow dimension)
+ * - Regular: 12.9″ iPad (1024pt narrow dimension)
+ *
+ * To distinguish 11″ from 12.9″, we check the smaller dimension:
+ * - 11″: 834×1194 (portrait/landscape)
+ * - 12.9″: 1024×1366 (portrait/landscape)
+ * - 11″ landscape (1194×834) is compact-landscape
  *
  * On web, the useragent Platform.isPad check won't work, so we rely on dimensions alone.
  */
@@ -15,9 +20,9 @@ import { Dimensions, Platform, ScaledSize } from 'react-native';
 export type TabletBreakpoint = {
   /** True when running on a tablet-sized device (width >= 768). */
   isTablet: boolean;
-  /** True when width < 1024 (11″ portrait or smaller). Used for icon-only rail. */
+  /** True for 11″ or smaller iPad (narrow dimension < 1024). */
   isCompact: boolean;
-  /** True when width >= 1024 (12.9″ portrait, or 11″ landscape). */
+  /** True for 12.9″ iPad (narrow dimension >= 1024). */
   isRegular: boolean;
   /** True when height < width (landscape orientation). */
   isLandscape: boolean;
@@ -28,8 +33,12 @@ export type TabletBreakpoint = {
 function classify(window: ScaledSize): TabletBreakpoint {
   const { width, height } = window;
   const isTablet = width >= 768;
-  const isCompact = width < 1024;
-  const isRegular = width >= 1024;
+  
+  // Use the smaller dimension to determine device size class
+  // This ensures 11″ landscape (1194×834) is classified as compact
+  const narrowDimension = Math.min(width, height);
+  const isCompact = narrowDimension < 1024;
+  const isRegular = narrowDimension >= 1024;
   const isLandscape = width > height;
 
   return {

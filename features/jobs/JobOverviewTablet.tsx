@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, CircularProgress, IconButton, StatusBadge, Text } from '@/components';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -72,6 +72,11 @@ export function JobOverviewTablet({
 
   const statusBadge = deriveJobStatusBadge(job, reportComplete, t);
 
+  // Calculate total from pricing if available
+  const totalPence = documents
+    .filter((d) => d.kind === 'quote' || d.kind === 'invoice')
+    .reduce((sum, d) => sum + (d.totalPence ?? 0), 0);
+
   return (
     <ScrollView
       contentContainerStyle={{
@@ -83,25 +88,31 @@ export function JobOverviewTablet({
         gap: spacing.lg,
       }}
     >
-      {/* Header Section */}
-      <View style={[styles.hero, { gap: spacing.sm }]}>
-        <View style={styles.heroRow}>
-          <Text variant="h2" numberOfLines={2} style={{ flex: 1 }}>
-            {job.title}
+      {/* Header Row: Title, Badge, Started Date */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
+        <Text variant="h2" numberOfLines={1} style={{ flex: 1 }}>
+          {job.title}
+        </Text>
+        <StatusBadge label={statusBadge.label} tone={statusBadge.tone} />
+        <View
+          style={{
+            backgroundColor: colors.surfaceSunken,
+            borderRadius: radius.pill,
+            paddingHorizontal: spacing.sm,
+            paddingVertical: spacing.xs,
+          }}
+        >
+          <Text variant="caption" color={colors.textSecondary}>
+            Started {formatDate(job.createdAt)}
           </Text>
-          <StatusBadge label={statusBadge.label} tone={statusBadge.tone} />
         </View>
-        {job.customerName ? (
-          <Text variant="body" color={colors.textSecondary} numberOfLines={1}>
-            {job.customerName}
-          </Text>
-        ) : null}
-        {job.address ? (
-          <Text variant="bodySmall" color={colors.textSecondary} numberOfLines={1}>
-            {job.address}
-          </Text>
-        ) : null}
       </View>
+
+      {job.customerName ? (
+        <Text variant="body" color={colors.textSecondary} numberOfLines={1}>
+          {job.customerName} {job.address ? `· ${job.address}` : ''}
+        </Text>
+      ) : null}
 
       {/* Progress Hero Card */}
       <Card
@@ -130,28 +141,73 @@ export function JobOverviewTablet({
         </View>
       </Card>
 
-      {/* Stats Grid */}
-      <View style={[styles.statsGrid, { gap: spacing.sm }]}>
-        {stats.slice(0, 4).map((stat) => (
-          <Card
+      {/* ONE Stats Card with Six Icon Rows */}
+      <Card
+        style={{
+          backgroundColor: colors.surface,
+          borderRadius: radius.lg,
+          padding: spacing.md,
+          gap: spacing.xs,
+        }}
+      >
+        {stats.slice(0, 6).map((stat) => (
+          <View
             key={stat.id}
             style={{
-              ...styles.statCard,
-              backgroundColor: colors.surface,
-              borderRadius: radius.lg,
-              padding: spacing.md,
-              gap: spacing.xs,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.sm,
+              paddingVertical: spacing.xs,
             }}
           >
-            <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
-              {stat.title}
-            </Text>
-            <Text variant="caption" color={colors.textSecondary} numberOfLines={2}>
+            <Ionicons
+              name={
+                stat.id === 'photos'
+                  ? 'images-outline'
+                  : stat.id === 'measure'
+                    ? 'resize-outline'
+                    : stat.id === 'checklist'
+                      ? 'list-outline'
+                      : stat.id === 'notes'
+                        ? 'document-text-outline'
+                        : stat.id === 'signature'
+                          ? 'create-outline'
+                          : 'cash-outline'
+              }
+              size={20}
+              color={colors.textSecondary}
+            />
+            <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
               {stat.subtitle}
             </Text>
-          </Card>
+            <Text variant="bodyMedium" numberOfLines={1}>
+              {stat.title}
+            </Text>
+          </View>
         ))}
-      </View>
+        {totalPence > 0 && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.sm,
+              paddingVertical: spacing.xs,
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderTopColor: colors.border,
+              marginTop: spacing.xs,
+              paddingTop: spacing.sm,
+            }}
+          >
+            <Ionicons name="cash-outline" size={20} color={colors.textSecondary} />
+            <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
+              Total
+            </Text>
+            <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
+              {formatPence(totalPence)}
+            </Text>
+          </View>
+        )}
+      </Card>
 
       {/* Template Card */}
       <Card
@@ -252,6 +308,8 @@ type DocumentTimelineRowProps = {
 function DocumentTimelineRow({
   document,
   onPress,
+  onMarkPaid,
+  onRemind,
 }: DocumentTimelineRowProps) {
   const { colors, spacing, radius } = useTheme();
   const { t } = useI18n();
@@ -280,44 +338,95 @@ function DocumentTimelineRow({
   const badgeTone =
     status === 'paid' || status === 'accepted' ? 'success' : status === 'overdue' ? 'destructive' : 'neutral';
 
+  // Show actions for unpaid invoices or overdue docs
+  const showMarkPaid = document.kind === 'invoice' && status !== 'paid';
+  const showReminder = status === 'overdue';
+
   return (
-    <Card
-      onPress={onPress}
-      style={{
-        ...styles.docRow,
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
-        padding: spacing.md,
-        gap: spacing.md,
-      }}
-    >
-      <View
+    <View style={{ gap: spacing.xs }}>
+      <Card
+        onPress={onPress}
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          backgroundColor: colors.surfaceSunken,
-          alignItems: 'center',
-          justifyContent: 'center',
+          ...styles.docRow,
+          backgroundColor: colors.surface,
+          borderRadius: radius.md,
+          padding: spacing.md,
+          gap: spacing.md,
         }}
       >
-        <Ionicons name={kindIcon} size={18} color={colors.textSecondary} />
-      </View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="bodyMedium" numberOfLines={1}>
-          {kindLabel}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' }}>
-          <StatusBadge label={statusLabel} tone={badgeTone} />
-          {document.totalPence != null && (
-            <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
-              {formatPence(document.totalPence)}
+        <View
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 8,
+            backgroundColor: colors.surfaceSunken,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Ionicons name={kindIcon} size={18} color={colors.textSecondary} />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <Text variant="bodyMedium" numberOfLines={1} style={{ flex: 1 }}>
+              {kindLabel}
             </Text>
+            {document.number && (
+              <Text variant="caption" color={colors.textTertiary}>
+                {document.number}
+              </Text>
+            )}
+          </View>
+          <Text variant="caption" color={colors.textTertiary}>
+            {formatDate(document.createdAt)}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' }}>
+            <StatusBadge label={statusLabel} tone={badgeTone} />
+            {document.totalPence != null && (
+              <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
+                {formatPence(document.totalPence)}
+              </Text>
+            )}
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
+      </Card>
+
+      {(showMarkPaid || showReminder) && (
+        <View style={{ flexDirection: 'row', gap: spacing.xs, paddingLeft: 44 }}>
+          {showMarkPaid && (
+            <Pressable
+              onPress={() => onMarkPaid(document.id)}
+              style={{
+                backgroundColor: colors.accentSoft,
+                borderRadius: radius.sm,
+                paddingHorizontal: spacing.sm,
+                paddingVertical: spacing.xs,
+              }}
+            >
+              <Text variant="caption" color={colors.accent} style={{ fontWeight: '600' }}>
+                Mark paid
+              </Text>
+            </Pressable>
+          )}
+          {showReminder && (
+            <Pressable
+              onPress={() => onRemind(document.id)}
+              style={{
+                backgroundColor: colors.surfaceSunken,
+                borderRadius: radius.sm,
+                paddingHorizontal: spacing.sm,
+                paddingVertical: spacing.xs,
+              }}
+            >
+              <Text variant="caption" color={colors.textSecondary} style={{ fontWeight: '600' }}>
+                Send reminder
+              </Text>
+            </Pressable>
           )}
         </View>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
-    </Card>
+      )}
+    </View>
   );
 }
 
