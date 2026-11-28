@@ -1,10 +1,11 @@
 import { shouldShowTabletRail } from './tabletRailRoutes';
 
 describe('shouldShowTabletRail', () => {
-  it('shows rail on main app routes', () => {
-    expect(shouldShowTabletRail('/(tabs)/jobs')).toBe(true);
-    expect(shouldShowTabletRail('/(tabs)/toolbox')).toBe(true);
-    expect(shouldShowTabletRail('/(tabs)/settings')).toBe(true);
+  it('shows rail on main app routes (usePathname format without route groups)', () => {
+    // usePathname() strips route groups, so '/(tabs)/jobs' becomes '/jobs'
+    expect(shouldShowTabletRail('/jobs')).toBe(true);
+    expect(shouldShowTabletRail('/toolbox')).toBe(true);
+    expect(shouldShowTabletRail('/settings')).toBe(true);
     expect(shouldShowTabletRail('/job/abc123')).toBe(true);
     expect(shouldShowTabletRail('/job/abc123/preview')).toBe(true);
     expect(shouldShowTabletRail('/document/xyz789')).toBe(true);

@@ -1,16 +1,16 @@
 /**
  * Routes where the TabletRail sidebar should be visible on iPad.
  * Uses an allowlist approach: only these routes show the rail.
+ * Note: usePathname() strips route groups, so '/jobs' matches '/(tabs)/jobs'
  */
 const RAIL_ALLOWED_ROUTES = [
-  '/(tabs)/jobs',
-  '/(tabs)/toolbox',
-  '/(tabs)/settings',
+  '/jobs',
+  '/toolbox',
+  '/settings',
   '/job',
   '/document',
   '/tools',
   '/notifications',
-  '/settings',
 ] as const;
 
 /**

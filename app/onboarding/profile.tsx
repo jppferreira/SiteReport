@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, CenteredCard, FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text } from '@/components';
+import { Button, CenteredCard, FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text, TextButton } from '@/components';
 import { OnboardingHeading, OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -101,14 +101,22 @@ export default function OnboardingProfile() {
       showBadge={false}
       progressVariant="dots"
       keyboardAvoiding
-      ctaLabel={breakpoint.isTablet ? '' : t('onboarding.profileCta')}
+      ctaLabel={breakpoint.isTablet ? undefined : t('onboarding.profileCta')}
       ctaLoading={busy}
       onCta={() => finish('/job/new', true)}
-      secondaryLabel={breakpoint.isTablet ? '' : t('onboarding.profileSkip')}
+      secondaryLabel={breakpoint.isTablet ? undefined : t('onboarding.profileSkip')}
       onSecondary={() => finish('/(tabs)/jobs', false)}
     >
       <CenteredCard surface={breakpoint.isTablet}>
-        <OnboardingHeading title={t('onboarding.profileTitle')} subtitle={t('onboarding.profileSubtitle')} />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+          <OnboardingHeading title={t('onboarding.profileTitle')} subtitle={t('onboarding.profileSubtitle')} />
+          {breakpoint.isTablet && (
+            <TextButton
+              label={t('onboarding.profileSkip')}
+              onPress={() => finish('/(tabs)/jobs', false)}
+            />
+          )}
+        </View>
 
         <View style={{ marginTop: spacing.xl, gap: spacing.lg }}>
           <View style={{ gap: FIELD_STACK_GAP }}>
@@ -150,17 +158,11 @@ export default function OnboardingProfile() {
         </View>
 
         {breakpoint.isTablet && (
-          <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
+          <View style={{ marginTop: spacing.xl }}>
             <Button
               label={t('onboarding.profileCta')}
               onPress={() => finish('/job/new', true)}
               loading={busy}
-              fullWidth
-            />
-            <Button
-              label={t('onboarding.profileSkip')}
-              variant="secondary"
-              onPress={() => finish('/(tabs)/jobs', false)}
               fullWidth
             />
           </View>
