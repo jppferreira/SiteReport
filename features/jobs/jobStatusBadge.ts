@@ -24,7 +24,7 @@ export function deriveJobStatusBadge(
   }
 
   if (job.status === 'in_progress') {
-    return { label: t('common.inProgress'), tone: 'warning' };
+    return { label: t('jobDetail.guided.inProgress'), tone: 'warning' };
   }
 
   // draft

@@ -67,9 +67,10 @@ export default function SectionPhotosScreen() {
 
   useEffect(() => {
     getPreferences().then((prefs) => {
-      if (prefs.photoBrowseLayout !== undefined) {
+      const normalized = normalizePhotoBrowseLayout(prefs.photoBrowseLayout);
+      if (normalized !== undefined) {
         // User has explicitly set a preference, use it
-        setBrowseLayout(normalizePhotoBrowseLayout(prefs.photoBrowseLayout));
+        setBrowseLayout(normalized);
       } else {
         // No explicit preference: default to compact on tablet, fullWidth on phone
         setBrowseLayout(breakpoint.isTablet ? 'compact' : 'fullWidth');
@@ -278,7 +279,7 @@ export default function SectionPhotosScreen() {
               ]}
               value={browseLayout}
               onChange={(key) => {
-                const next = normalizePhotoBrowseLayout(key);
+                const next = normalizePhotoBrowseLayout(key) ?? 'fullWidth';
                 setBrowseLayout(next);
                 void savePreferences({ photoBrowseLayout: next });
               }}

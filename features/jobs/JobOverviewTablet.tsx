@@ -176,19 +176,23 @@ export function JobOverviewTablet({
 
       {/* Primary Actions */}
       <View style={[styles.actionsRow, { gap: spacing.sm }]}>
-        <Button
-          label={t('jobDetail.guided.ctaCreatePdf')}
-          icon={<Ionicons name="document-text-outline" size={20} color={colors.textInverse} />}
-          onPress={onCreatePdf}
-          style={{ flex: 1 }}
-        />
-        <Button
-          variant="secondary"
-          label={t('jobDetail.guided.sendToCustomer')}
-          icon={<Ionicons name="paper-plane-outline" size={20} color={colors.textPrimary} />}
-          onPress={onSend}
-          style={{ flex: 1 }}
-        />
+        <View style={{ flex: 1 }}>
+          <Button
+            label={t('jobDetail.guided.ctaCreatePdf')}
+            icon={<Ionicons name="document-text-outline" size={20} color={colors.textInverse} />}
+            onPress={onCreatePdf}
+            fullWidth
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            variant="secondary"
+            label={t('jobDetail.guided.sendToCustomer')}
+            icon={<Ionicons name="paper-plane-outline" size={20} color={colors.textPrimary} />}
+            onPress={onSend}
+            fullWidth
+          />
+        </View>
       </View>
 
       {/* Documents Timeline */}

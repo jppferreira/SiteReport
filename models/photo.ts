@@ -8,7 +8,8 @@ export const PHOTO_TYPES: readonly PhotoType[] = ['before', 'during', 'after'] a
 export const PHOTO_BROWSE_LAYOUTS = ['fullWidth', 'compact'] as const;
 export type PhotoBrowseLayout = (typeof PHOTO_BROWSE_LAYOUTS)[number];
 
-export function normalizePhotoBrowseLayout(value: unknown): PhotoBrowseLayout {
+export function normalizePhotoBrowseLayout(value: unknown): PhotoBrowseLayout | undefined {
+  if (value === undefined || value === null) return undefined;
   return value === 'compact' ? 'compact' : 'fullWidth';
 }
 
