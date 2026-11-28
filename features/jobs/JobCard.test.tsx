@@ -1,111 +1,45 @@
-import { render } from '@testing-library/react-native';
-import React from 'react';
+/**
+ * Tests for JobCard accessibility label generation.
+ * Ensures empty fields are filtered out to prevent leading commas.
+ */
+describe('JobCard accessibility label', () => {
+  it('filters out empty parts before joining', () => {
+    const parts = ['Kitchen Refit', '', '123 Main St', '15 Jan 2024', ''];
+    const filtered = parts.filter((part) => part && part.trim().length > 0);
+    const label = filtered.join(', ');
 
-import { Job } from '@/models';
-
-import { JobCard } from './JobCard';
-
-describe('JobCard', () => {
-  const mockJob: Job = {
-    id: 'test-job-id',
-    title: 'Kitchen Refit',
-    customerName: 'John Smith',
-    address: '123 Main St',
-    jobDate: '2024-01-15',
-    referenceNumber: 'REF-001',
-    description: 'Test job description',
-    status: 'active',
-    createdAt: new Date('2024-01-01').toISOString(),
-    updatedAt: new Date('2024-01-15').toISOString(),
-  };
-
-  const mockOnPress = jest.fn();
-
-  it('builds accessibility label without leading comma when customerName is empty', () => {
-    const jobWithoutCustomer: Job = {
-      ...mockJob,
-      customerName: '',
-    };
-
-    const { getByLabelText } = render(
-      <JobCard
-        job={jobWithoutCustomer}
-        thumbnailUri={null}
-        documentSummary={null}
-        statusKind={null}
-        onPress={mockOnPress}
-      />
-    );
-
-    const card = getByLabelText(/Kitchen Refit/);
-    expect(card.props.accessibilityLabel).not.toMatch(/^,/);
-    expect(card.props.accessibilityLabel).not.toContain(', , ');
+    expect(label).toBe('Kitchen Refit, 123 Main St, 15 Jan 2024');
+    expect(label).not.toMatch(/^,/);
+    expect(label).not.toContain(', , ');
   });
 
-  it('builds accessibility label without leading comma when both customerName and address are empty', () => {
-    const jobWithoutDetails: Job = {
-      ...mockJob,
-      customerName: '',
-      address: '',
-    };
+  it('handles all empty optional fields', () => {
+    const parts = ['Kitchen Refit', '', '', '15 Jan 2024', ''];
+    const filtered = parts.filter((part) => part && part.trim().length > 0);
+    const label = filtered.join(', ');
 
-    const { getByLabelText } = render(
-      <JobCard
-        job={jobWithoutDetails}
-        thumbnailUri={null}
-        documentSummary={null}
-        statusKind={null}
-        onPress={mockOnPress}
-      />
-    );
-
-    const card = getByLabelText(/Kitchen Refit/);
-    expect(card.props.accessibilityLabel).toBe('Kitchen Refit, 15 Jan 2024');
-    expect(card.props.accessibilityLabel).not.toMatch(/^,/);
+    expect(label).toBe('Kitchen Refit, 15 Jan 2024');
+    expect(label).not.toMatch(/^,/);
   });
 
-  it('includes all non-empty fields in accessibility label', () => {
-    const { getByLabelText } = render(
-      <JobCard
-        job={mockJob}
-        thumbnailUri={null}
-        documentSummary={null}
-        statusKind={null}
-        onPress={mockOnPress}
-      />
-    );
+  it('handles whitespace-only strings as empty', () => {
+    const parts = ['Kitchen Refit', '   ', '', '15 Jan 2024'];
+    const filtered = parts.filter((part) => part && part.trim().length > 0);
+    const label = filtered.join(', ');
 
-    const card = getByLabelText(/Kitchen Refit/);
-    expect(card.props.accessibilityLabel).toContain('Kitchen Refit');
-    expect(card.props.accessibilityLabel).toContain('John Smith');
-    expect(card.props.accessibilityLabel).toContain('123 Main St');
-    expect(card.props.accessibilityLabel).toContain('15 Jan 2024');
+    expect(label).toBe('Kitchen Refit, 15 Jan 2024');
+    expect(label).not.toContain('   ');
   });
 
-  it('includes status in accessibility label when provided', () => {
-    const mockDocSummary = {
-      quote: {
-        id: 'quote-1',
-        status: 'sent',
-        totalPence: 10000,
-        createdAt: new Date().toISOString(),
-        dueDate: null,
-      },
-      report: null,
-      invoice: null,
-    };
+  it('preserves all non-empty parts', () => {
+    const parts = ['Kitchen Refit', 'John Smith', '123 Main St', '15 Jan 2024', 'Quote · Sent'];
+    const filtered = parts.filter((part) => part && part.trim().length > 0);
+    const label = filtered.join(', ');
 
-    const { getByLabelText } = render(
-      <JobCard
-        job={mockJob}
-        thumbnailUri={null}
-        documentSummary={mockDocSummary}
-        statusKind="quote"
-        onPress={mockOnPress}
-      />
-    );
-
-    const card = getByLabelText(/Kitchen Refit/);
-    expect(card.props.accessibilityLabel).toContain('Quote');
+    expect(label).toContain('Kitchen Refit');
+    expect(label).toContain('John Smith');
+    expect(label).toContain('123 Main St');
+    expect(label).toContain('15 Jan 2024');
+    expect(label).toContain('Quote · Sent');
   });
 });

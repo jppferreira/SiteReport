@@ -4,10 +4,9 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, IconButton, StatusBadge, Text } from '@/components';
-import type { JobDocument } from '@/database/repositories/documentsRepository';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { useI18n } from '@/i18n/useI18n';
-import { DocumentKind, formatPence, Job } from '@/models';
+import { DocumentKind, formatPence, Job, TradeDocument } from '@/models';
 import { documentStatusLabel, effectiveStatus } from '@/models';
 import { reportTemplateLabel } from '@/services/pdfService';
 import { useTheme } from '@/theme';
@@ -20,7 +19,7 @@ import type { ReportReadyStat } from './guidedChecklist';
 type JobOverviewTabletProps = {
   job: Job;
   stats: ReportReadyStat[];
-  documents: JobDocument[];
+  documents: TradeDocument[];
   onCreatePdf: () => void;
   onSend: () => void;
   onChangeTemplate: () => void;
@@ -81,7 +80,7 @@ export function JobOverviewTablet({
           </Text>
           <StatusBadge
             label={job.status === 'complete' ? t('common.complete') : t('jobs.filterStatusDraft')}
-            variant={job.status === 'complete' ? 'success' : 'neutral'}
+            tone={job.status === 'complete' ? 'success' : 'neutral'}
           />
         </View>
         {job.customerName ? (
@@ -104,10 +103,11 @@ export function JobOverviewTablet({
         {stats.map((stat) => (
           <Card
             key={stat.id}
-            style={[
-              styles.statCard,
-              { backgroundColor: colors.surface, borderRadius: radius.lg },
-            ]}
+            style={{
+              ...styles.statCard,
+              backgroundColor: colors.surface,
+              borderRadius: radius.lg,
+            }}
           >
             <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
               {stat.subtitle}
@@ -122,14 +122,12 @@ export function JobOverviewTablet({
       {/* Template Card */}
       <Card
         onPress={onChangeTemplate}
-        style={[
-          styles.templateCard,
-          {
-            backgroundColor: colors.surface,
-            borderRadius: radius.lg,
-            padding: spacing.lg,
-          },
-        ]}
+        style={{
+          ...styles.templateCard,
+          backgroundColor: colors.surface,
+          borderRadius: radius.lg,
+          padding: spacing.lg,
+        }}
       >
         <View style={styles.templateRow}>
           <View style={{ flex: 1, gap: spacing.xs }}>
@@ -173,14 +171,12 @@ export function JobOverviewTablet({
 
         {sortedDocs.length === 0 ? (
           <Card
-            style={[
-              styles.emptyCard,
-              {
-                backgroundColor: colors.surfaceSunken,
-                borderRadius: radius.lg,
-                padding: spacing.lg,
-              },
-            ]}
+            style={{
+              ...styles.emptyCard,
+              backgroundColor: colors.surfaceSunken,
+              borderRadius: radius.lg,
+              padding: spacing.lg,
+            }}
           >
             <Text variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
               {t('documents.emptyDescription')}
@@ -207,7 +203,7 @@ export function JobOverviewTablet({
 }
 
 type DocumentTimelineRowProps = {
-  document: JobDocument;
+  document: TradeDocument;
   isPro: boolean;
   onPress: () => void;
   onConvertQuote: (id: string) => void;
@@ -241,14 +237,12 @@ function DocumentTimelineRow({
   return (
     <Card
       onPress={onPress}
-      style={[
-        styles.docRow,
-        {
-          backgroundColor: colors.surface,
-          borderRadius: radius.md,
-          padding: spacing.md,
-        },
-      ]}
+      style={{
+        ...styles.docRow,
+        backgroundColor: colors.surface,
+        borderRadius: radius.md,
+        padding: spacing.md,
+      }}
     >
       <View style={{ flex: 1, gap: 4 }}>
         <Text variant="bodyMedium">{kindLabel}</Text>

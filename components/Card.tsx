@@ -8,9 +8,10 @@ type CardProps = {
   onPress?: () => void;
   style?: ViewStyle;
   padded?: boolean;
+  accessibilityLabel?: string;
 };
 
-export function Card({ children, onPress, style, padded = true }: CardProps) {
+export function Card({ children, onPress, style, padded = true, accessibilityLabel }: CardProps) {
   const { colors, radius, spacing, shadows } = useTheme();
 
   const content = (
@@ -34,7 +35,12 @@ export function Card({ children, onPress, style, padded = true }: CardProps) {
   if (!onPress) return content;
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
+    >
       {content}
     </Pressable>
   );
