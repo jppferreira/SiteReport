@@ -14,6 +14,7 @@ import { useAutosaveField } from '@/hooks/useAutosaveField';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { useJob } from '@/hooks/useJob';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useWorkSummary } from '@/hooks/useWorkSummary';
 import { useI18n } from '@/i18n/useI18n';
 import {
@@ -25,6 +26,7 @@ import {
 } from '@/models';
 import type { VoiceFieldSnapshot } from '@/services/voiceReport';
 import { useTheme } from '@/theme';
+import { getLayoutTokens } from '@/theme/layoutTokens';
 import { goBack } from '@/utils/goBack';
 
 export default function WorkSummaryScreen() {
@@ -32,6 +34,8 @@ export default function WorkSummaryScreen() {
   const { colors, spacing, radius, shadows } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
+  const layout = getLayoutTokens(breakpoint);
   const { isPro } = useEntitlement();
   const { job } = useJob(id);
   const { profile } = useBusinessProfile();
@@ -186,6 +190,9 @@ export default function WorkSummaryScreen() {
           contentContainerStyle={{
             paddingHorizontal: spacing.lg,
             paddingBottom: spacing.xl + 88,
+            maxWidth: breakpoint.isTablet ? layout.contentMaxWidth : undefined,
+            alignSelf: breakpoint.isTablet ? 'center' : undefined,
+            width: breakpoint.isTablet ? '100%' : undefined,
             gap: spacing.md,
           }}
           keyboardShouldPersistTaps="handled"

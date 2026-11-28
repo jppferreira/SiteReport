@@ -8,6 +8,7 @@ import { Button, ErrorState, NavigationHeader, Screen, Text, useToast } from '@/
 import { reportEventsRepository, reportsRepository } from '@/database';
 import { RenameReportDialog } from '@/features/reports/RenameReportDialog';
 import { useEntitlement } from '@/hooks/useEntitlement';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { normalizeReportTemplateId, Report, ReportTemplateId } from '@/models';
 import { runIcloudAutoBackup } from '@/services/backup/icloudAutoBackup';
 import { goBack } from '@/utils/goBack';
@@ -16,6 +17,7 @@ import { saveFileCopy, shareFile } from '@/services/shareService';
 import { requestFirstShareReview } from '@/services/appReviewService';
 import { useI18n } from '@/i18n/useI18n';
 import { useTheme } from '@/theme';
+import { getLayoutTokens } from '@/theme/layoutTokens';
 import { formatFileSize } from '@/utils/format';
 import { logger } from '@/utils/logger';
 
@@ -31,6 +33,8 @@ export default function GenerateReportScreen() {
   const template: ReportTemplateId = normalizeReportTemplateId(templateParam);
   const { colors, spacing, radius, shadows } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
+  const layout = getLayoutTokens(breakpoint);
   const { isPro } = useEntitlement();
   const { showToast } = useToast();
   const [state, setState] = useState<GenerationState>('working');
@@ -146,7 +150,19 @@ export default function GenerateReportScreen() {
       </View>
 
       {state === 'working' ? (
-        <View style={[styles.body, { paddingHorizontal: spacing.lg, gap: spacing.xl }]} accessibilityRole="progressbar">
+        <View
+          style={[
+            styles.body,
+            {
+              paddingHorizontal: spacing.lg,
+              gap: spacing.xl,
+              maxWidth: breakpoint.isTablet ? layout.contentMaxWidth : undefined,
+              alignSelf: breakpoint.isTablet ? 'center' : undefined,
+              width: breakpoint.isTablet ? '100%' : undefined,
+            },
+          ]}
+          accessibilityRole="progressbar"
+        >
           <CreatingReportMark />
           <View style={styles.copy}>
             <Text variant="h2" style={styles.centered}>
@@ -161,7 +177,19 @@ export default function GenerateReportScreen() {
         <ErrorState title={t('generate.errorTitle')} description={errorMessage ?? undefined} onAction={run} />
       ) : (
         <>
-          <View style={[styles.body, { paddingHorizontal: spacing.lg, paddingTop: spacing.huge, gap: spacing.xl }]}>
+          <View
+            style={[
+              styles.body,
+              {
+                paddingHorizontal: spacing.lg,
+                paddingTop: spacing.huge,
+                gap: spacing.xl,
+                maxWidth: breakpoint.isTablet ? layout.contentMaxWidth : undefined,
+                alignSelf: breakpoint.isTablet ? 'center' : undefined,
+                width: breakpoint.isTablet ? '100%' : undefined,
+              },
+            ]}
+          >
             <Image
               source={REPORT_READY}
               contentFit="contain"
@@ -185,6 +213,9 @@ export default function GenerateReportScreen() {
                 paddingHorizontal: spacing.lg,
                 paddingBottom: spacing.xxl,
                 gap: spacing.lg,
+                maxWidth: breakpoint.isTablet ? layout.contentMaxWidth : undefined,
+                alignSelf: breakpoint.isTablet ? 'center' : undefined,
+                width: breakpoint.isTablet ? '100%' : undefined,
               },
             ]}
           >

@@ -31,6 +31,7 @@ import { useEntitlement } from '@/hooks/useEntitlement';
 import { usePhotoArea } from '@/hooks/usePhotoAreas';
 import { usePhotoCapture } from '@/hooks/usePhotoCapture';
 import { usePhotos } from '@/hooks/usePhotos';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { isWholeJobArea, normalizePhotoBrowseLayout, PhotoBrowseLayout, PhotoType } from '@/models';
 import { deleteFileSafely } from '@/services/fileService';
 import { processJobPhoto } from '@/services/imageService';
@@ -49,9 +50,10 @@ export default function SectionPhotosScreen() {
   const { t } = useI18n();
   const { isPro } = useEntitlement();
   const { showToast } = useToast();
+  const breakpoint = useTabletBreakpoint();
   const { area, loading: areaLoading, missing, setArea } = usePhotoArea(wholeJob ? null : areaId);
   const [type, setType] = useState<PhotoType>('before');
-  const [browseLayout, setBrowseLayout] = useState<PhotoBrowseLayout>('fullWidth');
+  const [browseLayout, setBrowseLayout] = useState<PhotoBrowseLayout>(breakpoint.isTablet ? 'compact' : 'fullWidth');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [reorderMode, setReorderMode] = useState(false);
   const [reorderingDrag, setReorderingDrag] = useState(false);
@@ -64,8 +66,16 @@ export default function SectionPhotosScreen() {
   const [savingCapture, setSavingCapture] = useState(false);
 
   useEffect(() => {
-    getPreferences().then((prefs) => setBrowseLayout(normalizePhotoBrowseLayout(prefs.photoBrowseLayout)));
-  }, []);
+    getPreferences().then((prefs) => {
+      if (prefs.photoBrowseLayout) {
+        // User has explicitly set a preference, use it
+        setBrowseLayout(normalizePhotoBrowseLayout(prefs.photoBrowseLayout));
+      } else if (breakpoint.isTablet) {
+        // No explicit preference and on tablet, default to compact
+        setBrowseLayout('compact');
+      }
+    });
+  }, [breakpoint.isTablet]);
 
   const storedAreaId = wholeJob ? null : areaId;
   const before = usePhotos(id, 'before', { areaId: storedAreaId });

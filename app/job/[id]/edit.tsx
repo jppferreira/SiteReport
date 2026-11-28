@@ -7,8 +7,10 @@ import { jobsRepository } from '@/database';
 import { DateField } from '@/features/jobs/DateField';
 import { useFlushWhenHidden } from '@/hooks/useFlushWhenHidden';
 import { useJob } from '@/hooks/useJob';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useI18n } from '@/i18n/useI18n';
 import { useTheme } from '@/theme';
+import { getLayoutTokens } from '@/theme/layoutTokens';
 import { goBack } from '@/utils/goBack';
 import { validateJobTitle } from '@/utils/validation';
 
@@ -16,6 +18,8 @@ export default function EditJobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
+  const layout = getLayoutTokens(breakpoint);
   const { job, loading, error } = useJob(id);
 
   const [title, setTitle] = useState('');
@@ -110,7 +114,14 @@ export default function EditJobScreen() {
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: FIELD_STACK_GAP }}
+          contentContainerStyle={{
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: FIELD_STACK_GAP,
+            maxWidth: breakpoint.isTablet ? layout.contentMaxWidth : undefined,
+            alignSelf: breakpoint.isTablet ? 'center' : undefined,
+            width: breakpoint.isTablet ? '100%' : undefined,
+          }}
           keyboardShouldPersistTaps="handled"
         >
           <Input

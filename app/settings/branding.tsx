@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInputInstance, View } from 'react-native';
 
-import { Button, Input, NavigationHeader, PermissionNotice, Screen, StatusBadge, Text, TextButton } from '@/components';
+import { Button, Input, NavigationHeader, PermissionNotice, Screen, StatusBadge, Text, TextButton, TwoColumnCard } from '@/components';
 import { CoverDesignPicker } from '@/features/branding/CoverDesignPicker';
 import { CustomColorInput } from '@/features/branding/CustomColorInput';
 import { ImageMaskPicker } from '@/features/branding/ImageMaskPicker';
@@ -14,6 +14,7 @@ import { buildLayoutExampleHtml } from '@/features/reports/sampleReport';
 import { TemplatePicker } from '@/features/reports/TemplatePicker';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import {
   CoverDesignId,
   DEFAULT_COVER_DESIGN,
@@ -48,6 +49,7 @@ const DEFAULT_THANKS = require('../../assets/images/report-thanks.jpg');
 export default function BrandingScreen() {
   const { colors, radius, spacing } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
   const { profile, loading, save } = useBusinessProfile();
   const { isPro } = useEntitlement();
 
@@ -317,24 +319,18 @@ export default function BrandingScreen() {
         onBack={() => router.back()}
         right={<TextButton label={t('branding.done')} onPress={() => router.back()} />}
       />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.xl }}>
-        <View>
-          <Text variant="label" color={colors.textSecondary} style={{ marginBottom: spacing.sm }}>
-            {t('branding.photoEdge')}
-          </Text>
-          <ImageMaskPicker value={imageMask} onChange={handleMask} />
-        </View>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl }}>
+        <TwoColumnCard
+          left={
+            <View style={{ gap: spacing.xl }}>
+              <View>
+                <Text variant="label" color={colors.textSecondary} style={{ marginBottom: spacing.sm }}>
+                  {t('branding.photoEdge')}
+                </Text>
+                <ImageMaskPicker value={imageMask} onChange={handleMask} />
+              </View>
 
-        <View
-          style={[
-            styles.example,
-            { borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.lg },
-          ]}
-        >
-          <HtmlReportPreview html={exampleHtml} />
-        </View>
-
-        <View>
+              <View>
           <Text variant="label" color={colors.textSecondary} style={{ marginBottom: spacing.sm }}>
             {t('branding.coverDesign')}
           </Text>
@@ -489,24 +485,39 @@ export default function BrandingScreen() {
           </View>
         </View>
 
-        <Input
-          label={t('branding.footerMessage')}
-          placeholder={t('branding.footerMessagePlaceholder')}
-          value={footerMessage}
-          onChangeText={setFooterMessage}
-        />
+              <Input
+                label={t('branding.footerMessage')}
+                placeholder={t('branding.footerMessagePlaceholder')}
+                value={footerMessage}
+                onChangeText={setFooterMessage}
+              />
 
-        <Pressable
-          onPress={isPro ? undefined : () => router.push({ pathname: '/paywall', params: { trigger: 'logo' } })}
-          accessibilityRole={isPro ? 'text' : 'button'}
-          accessibilityLabel={isPro ? t('branding.logoEnabledA11y') : t('branding.upgradeForLogoA11y')}
-          style={styles.labelRow}
-        >
-          <Text variant="label" color={colors.textSecondary}>
-            {t('branding.logoOnReports')}
-          </Text>
-          {!isPro ? <StatusBadge label={t('branding.proBadge')} tone="accent" /> : <StatusBadge label={t('branding.enabledBadge')} tone="success" />}
-        </Pressable>
+              <Pressable
+                onPress={isPro ? undefined : () => router.push({ pathname: '/paywall', params: { trigger: 'logo' } })}
+                accessibilityRole={isPro ? 'text' : 'button'}
+                accessibilityLabel={isPro ? t('branding.logoEnabledA11y') : t('branding.upgradeForLogoA11y')}
+                style={styles.labelRow}
+              >
+                <Text variant="label" color={colors.textSecondary}>
+                  {t('branding.logoOnReports')}
+                </Text>
+                {!isPro ? <StatusBadge label={t('branding.proBadge')} tone="accent" /> : <StatusBadge label={t('branding.enabledBadge')} tone="success" />}
+              </Pressable>
+            </View>
+          }
+          right={
+            <View style={{ gap: spacing.xl }}>
+              <View
+                style={[
+                  styles.example,
+                  { borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.lg },
+                ]}
+              >
+                <HtmlReportPreview html={exampleHtml} />
+              </View>
+            </View>
+          }
+        />
       </ScrollView>
       <PermissionNotice visible={permissionDenied} kind="library" onDismiss={() => setPermissionDenied(false)} />
     </Screen>

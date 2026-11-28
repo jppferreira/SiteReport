@@ -417,21 +417,19 @@ export default function ReportPreviewScreen() {
         // iPad split layout: PDF canvas left, inspector right
         <View style={[styles.body, { flexDirection: 'row' }]}>
           {/* PDF Canvas */}
-          <View style={{ flex: 1, backgroundColor: colors.surfaceSunken }}>
+          <View style={{ flex: 1, minWidth: 0, backgroundColor: colors.surfaceSunken }}>
             <HtmlReportPreview html={html} onEdit={handlePreviewEdit} />
           </View>
 
           {/* Inspector Panel */}
           <ScrollView
-            style={[
-              styles.inspector,
-              {
-                width: layout.inspector,
-                backgroundColor: colors.background,
-                borderLeftWidth: StyleSheet.hairlineWidth,
-                borderLeftColor: colors.border,
-              },
-            ]}
+            style={{
+              width: layout.inspector,
+              flexShrink: 0,
+              backgroundColor: colors.background,
+              borderLeftWidth: StyleSheet.hairlineWidth,
+              borderLeftColor: colors.border,
+            }}
             contentContainerStyle={{
               padding: layout.panePadding,
               paddingBottom: Math.max(insets.bottom, spacing.md),
