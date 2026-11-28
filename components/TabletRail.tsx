@@ -84,6 +84,11 @@ export function TabletRail() {
   const showLabels = !breakpoint.isCompact || breakpoint.isLandscape;
   const railWidth = layout.rail;
 
+  const accountFocused = focusedKey === 'settings';
+  const accountIconName = accountFocused ? 'person-circle' : 'person-circle-outline';
+  const accountTextColor = accountFocused ? colors.accent : colors.textSecondary;
+  const accountBgColor = accountFocused ? colors.accentSoft : 'transparent';
+
   return (
     <View
       style={[
@@ -97,8 +102,20 @@ export function TabletRail() {
         },
       ]}
     >
+      {/* TR Mark at top */}
+      <View style={[styles.brandMark, { paddingHorizontal: spacing.sm, marginBottom: spacing.lg }]}>
+        <Text
+          variant="h3"
+          color={colors.accent}
+          style={{ fontWeight: '700', letterSpacing: -0.5 }}
+        >
+          TR
+        </Text>
+      </View>
+
+      {/* Main navigation items */}
       <View style={styles.itemsContainer}>
-        {items.map((item) => {
+        {items.slice(0, 2).map((item) => {
           const focused = focusedKey === item.key;
           const iconName = focused ? item.iconFocused : item.icon;
           const textColor = focused ? colors.accent : colors.textSecondary;
@@ -143,6 +160,41 @@ export function TabletRail() {
           );
         })}
       </View>
+
+      {/* Spacer to push account button to bottom */}
+      <View style={{ flex: 1 }} />
+
+      {/* Account button at bottom */}
+      <View style={[styles.itemsContainer, { paddingTop: spacing.md }]}>
+        <Pressable
+          onPress={() => router.push('/(tabs)/settings' as any)}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: accountFocused }}
+          accessibilityLabel={t('settings.title')}
+          style={({ pressed }) => [
+            styles.item,
+            {
+              backgroundColor: accountBgColor,
+              borderRadius: radius.md,
+              paddingVertical: spacing.sm,
+              paddingHorizontal: showLabels ? spacing.sm : spacing.xs,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          <Ionicons name={accountIconName} size={24} color={accountTextColor} />
+          {showLabels ? (
+            <Text
+              variant="caption"
+              color={accountTextColor}
+              numberOfLines={1}
+              style={{ marginTop: spacing.xxs }}
+            >
+              {t('settings.title')}
+            </Text>
+          ) : null}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -162,6 +214,11 @@ const styles = StyleSheet.create({
         // On native, the rail is part of the flex layout
       },
     }),
+  },
+  brandMark: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 44,
   },
   itemsContainer: {
     gap: 8,
