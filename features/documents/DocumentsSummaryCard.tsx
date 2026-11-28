@@ -210,7 +210,14 @@ export function DocumentsSummaryCard({
           <Text variant="caption" color={look.label} style={styles.label}>
             {title}
           </Text>
-          <Text variant="display" color={look.amount} style={styles.amount}>
+          <Text
+            variant="display"
+            color={look.amount}
+            style={styles.amount}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
             {formatPence(amount)}
           </Text>
           <View style={styles.stats}>
