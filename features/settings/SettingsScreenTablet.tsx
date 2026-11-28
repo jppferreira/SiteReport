@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -57,18 +57,18 @@ export function SettingsScreenTablet() {
     }) ??
     '1';
 
-  const sections: { id: SettingsSection; label: string; icon: string; route: string }[] = [
-    { id: 'business-profile', label: t('settings.businessProfile'), icon: 'business-outline', route: '/settings/business-profile' },
-    { id: 'quotes-invoices', label: t('settings.quotesInvoices'), icon: 'receipt-outline', route: '/settings/quotes-invoices' },
-    { id: 'branding', label: t('settings.brandingAndLayout'), icon: 'color-palette-outline', route: '/settings/branding' },
-    { id: 'avatar', label: t('settings.changeAvatar'), icon: 'happy-outline', route: '/settings/avatar' },
-    { id: 'appearance', label: t('settings.appearance'), icon: 'moon-outline', route: '/settings/appearance' },
-    { id: 'language', label: t('settings.language'), icon: 'language-outline', route: '/settings/language' },
-    { id: 'preferences', label: t('settings.preferences'), icon: 'options-outline', route: '/settings/preferences' },
-    { id: 'data', label: t('settings.dataBackup'), icon: 'cloud-outline', route: '/settings/data' },
-    { id: 'privacy', label: t('settings.privacy'), icon: 'shield-checkmark-outline', route: '/settings/privacy' },
-    { id: 'help', label: t('settings.help'), icon: 'help-circle-outline', route: '/settings/help' },
-    { id: 'about', label: t('settings.about'), icon: 'information-circle-outline', route: '/settings/about' },
+  const sections: { id: SettingsSection; label: string; icon: string; route: Href }[] = [
+    { id: 'business-profile', label: t('settings.businessProfile'), icon: 'business-outline', route: '/settings/business-profile' as Href },
+    { id: 'quotes-invoices', label: t('settings.quotesInvoices'), icon: 'receipt-outline', route: '/settings/quotes-invoices' as Href },
+    { id: 'branding', label: t('settings.brandingAndLayout'), icon: 'color-palette-outline', route: '/settings/branding' as Href },
+    { id: 'avatar', label: t('settings.changeAvatar'), icon: 'happy-outline', route: '/settings/avatar' as Href },
+    { id: 'appearance', label: t('settings.appearance'), icon: 'moon-outline', route: '/settings/appearance' as Href },
+    { id: 'language', label: t('settings.language'), icon: 'language-outline', route: '/settings/language' as Href },
+    { id: 'preferences', label: t('settings.preferences'), icon: 'options-outline', route: '/settings/preferences' as Href },
+    { id: 'data', label: t('settings.dataBackup'), icon: 'cloud-outline', route: '/settings/data' as Href },
+    { id: 'privacy', label: t('settings.privacy'), icon: 'shield-checkmark-outline', route: '/settings/privacy' as Href },
+    { id: 'help', label: t('settings.help'), icon: 'help-circle-outline', route: '/settings/help' as Href },
+    { id: 'about', label: t('settings.about'), icon: 'information-circle-outline', route: '/settings/about' as Href },
   ];
 
   const listPaneContent = (

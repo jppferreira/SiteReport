@@ -25,50 +25,52 @@ export default function TabsLayout() {
   );
 
   return (
-    <>
+    <View style={{ flex: 1, flexDirection: isTablet ? 'row' : 'column' }}>
       {isTablet && <TabletRail />}
-      <Tabs tabBar={renderTabBar} screenOptions={{ headerShown: false }}>
-        <Tabs.Screen
-          name="jobs"
-          options={{
-            title: t('tabs.jobs'),
-            tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? 'briefcase' : 'briefcase-outline'} size={22} color={typeof color === 'string' ? color : undefined} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="documents"
-          options={{
-            // Merged into Jobs; kept as a redirect for deep links.
-            href: null,
-            title: t('tabs.documents'),
-          }}
-        />
-        <Tabs.Screen
-          name="toolbox"
-          options={{
-            title: t('tabs.toolbox'),
-            tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? 'construct' : 'construct-outline'} size={22} color={typeof color === 'string' ? color : undefined} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="reports"
-          options={{
-            href: null,
-          }}
-        />
-        <Tabs.Screen
-          name="settings"
-          options={{
-            // Reachable from Jobs top-right (My Account); kept out of the pill bar.
-            href: null,
-            title: t('settings.title'),
-          }}
-        />
-      </Tabs>
-    </>
+      <View style={{ flex: 1 }}>
+        <Tabs tabBar={renderTabBar} screenOptions={{ headerShown: false }}>
+          <Tabs.Screen
+            name="jobs"
+            options={{
+              title: t('tabs.jobs'),
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons name={focused ? 'briefcase' : 'briefcase-outline'} size={22} color={typeof color === 'string' ? color : undefined} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="documents"
+            options={{
+              // Merged into Jobs; kept as a redirect for deep links.
+              href: null,
+              title: t('tabs.documents'),
+            }}
+          />
+          <Tabs.Screen
+            name="toolbox"
+            options={{
+              title: t('tabs.toolbox'),
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons name={focused ? 'construct' : 'construct-outline'} size={22} color={typeof color === 'string' ? color : undefined} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="reports"
+            options={{
+              href: null,
+            }}
+          />
+          <Tabs.Screen
+            name="settings"
+            options={{
+              // Reachable from Jobs top-right (My Account); kept out of the pill bar.
+              href: null,
+              title: t('settings.title'),
+            }}
+          />
+        </Tabs>
+      </View>
+    </View>
   );
 }

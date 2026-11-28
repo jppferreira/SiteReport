@@ -1328,8 +1328,16 @@ const enUS = {
     title: 'My Account',
     iPadEmptyMessage: 'Select a section',
     iPadEmptyHint: 'Choose from the list to view settings.',
+    iPadDetailHint: 'Open the full screen to edit this section.',
     selectSectionHint: 'Settings detail will appear here.',
+    openFullScreen: 'Open full screen',
     openA11y: 'My Account',
+    editBusinessProfile: 'Edit business profile',
+    openFullEditor: 'Open full editor',
+    preferences: 'Preferences',
+    dataBackup: 'Data & backup',
+    privacy: 'Privacy',
+    about: 'About',
     noBusinessName: 'Add your business',
     avatarTitle: 'Profile character',
     avatarDescription:
@@ -2149,6 +2157,11 @@ const enUS = {
     system: 'Match system',
     light: 'Light',
     dark: 'Dark',
+  },
+  about: {
+    appInfo: 'App information',
+    version: 'Version',
+    developer: 'Developer',
   },
 } as const;
 
