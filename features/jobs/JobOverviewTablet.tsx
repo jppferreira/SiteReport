@@ -103,7 +103,7 @@ export function JobOverviewTablet({
           }}
         >
           <Text variant="caption" color={colors.textSecondary}>
-            Started {formatDate(job.createdAt)}
+            Started {formatDate(job.jobDate)}
           </Text>
         </View>
       </View>
@@ -178,10 +178,10 @@ export function JobOverviewTablet({
               color={colors.textSecondary}
             />
             <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
-              {stat.subtitle}
+              {stat.title}
             </Text>
             <Text variant="bodyMedium" numberOfLines={1}>
-              {stat.title}
+              {stat.subtitle}
             </Text>
           </View>
         ))}
@@ -343,11 +343,29 @@ function DocumentTimelineRow({
   const showReminder = status === 'overdue';
 
   return (
-    <View style={{ gap: spacing.xs }}>
+    <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+      {/* Timeline connector */}
+      <View style={{ alignItems: 'center', paddingTop: spacing.md }}>
+        <View
+          style={{
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            backgroundColor: colors.accent,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Ionicons name="checkmark" size={12} color={colors.accentOnAccent} />
+        </View>
+      </View>
+
+      {/* Document card */}
       <Card
         onPress={onPress}
         style={{
           ...styles.docRow,
+          flex: 1,
           backgroundColor: colors.surface,
           borderRadius: radius.md,
           padding: spacing.md,
@@ -393,7 +411,7 @@ function DocumentTimelineRow({
       </Card>
 
       {(showMarkPaid || showReminder) && (
-        <View style={{ flexDirection: 'row', gap: spacing.xs, paddingLeft: 44 }}>
+        <View style={{ flexDirection: 'row', gap: spacing.xs, paddingLeft: 32 }}>
           {showMarkPaid && (
             <Pressable
               onPress={() => onMarkPaid(document.id)}

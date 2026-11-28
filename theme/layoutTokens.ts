@@ -19,8 +19,8 @@ export type LayoutTokens = {
   /** List column width in split views (Jobs, Settings). Portrait: 320-376, Landscape: 360-400. */
   listColumn: number;
 
-  /** Max width for content columns (forms, documents). Detail panes cap at this width. */
-  contentMaxWidth: number;
+  /** Max width for content columns (forms, documents). Detail panes cap at this width. undefined on phone. */
+  contentMaxWidth: number | undefined;
 
   /** Inspector width for PDF/Report preview side panels. Portrait: 288-320, Landscape: 320-340. */
   inspector: number;
@@ -41,7 +41,7 @@ export function getLayoutTokens(breakpoint: TabletBreakpoint): LayoutTokens {
     return {
       rail: 0,
       listColumn: 0,
-      contentMaxWidth: 0,
+      contentMaxWidth: undefined,
       inspector: 0,
       panePadding: 0,
     };

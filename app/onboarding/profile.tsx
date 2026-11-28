@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, CenteredCard, FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text, TextButton } from '@/components';
 import { OnboardingHeading, OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
+import { StepDots } from '@/features/onboarding/StepDots';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
@@ -158,14 +159,45 @@ export default function OnboardingProfile() {
         </View>
 
         {breakpoint.isTablet && (
-          <View style={{ marginTop: spacing.xl }}>
-            <Button
-              label={t('onboarding.profileCta')}
-              onPress={() => finish('/job/new', true)}
-              loading={busy}
-              fullWidth
-            />
-          </View>
+          <>
+            {/* Step dots */}
+            <View style={{ marginTop: spacing.xl, alignItems: 'center' }}>
+              <StepDots step={6} totalSteps={6} />
+            </View>
+
+            {/* Upgrade to add logo / PRO row */}
+            {!isPro && (
+              <View
+                style={{
+                  marginTop: spacing.lg,
+                  padding: spacing.md,
+                  backgroundColor: colors.surfaceSunken,
+                  borderRadius: radius.md,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text variant="body" color={colors.textSecondary}>
+                  {t('onboarding.profileUpgradeLogo')}
+                </Text>
+                <TextButton
+                  label="PRO"
+                  onPress={() => router.push('/paywall')}
+                />
+              </View>
+            )}
+
+            <View style={{ marginTop: spacing.xl }}>
+              <Button
+                label={t('onboarding.profileCta')}
+                variant="accent"
+                onPress={() => finish('/job/new', true)}
+                loading={busy}
+                fullWidth
+              />
+            </View>
+          </>
         )}
 
         <PermissionNotice visible={permissionDenied} kind="library" onDismiss={() => setPermissionDenied(false)} />

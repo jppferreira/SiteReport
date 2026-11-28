@@ -74,8 +74,7 @@ export default function ToolboxScreen() {
     <Screen edges={['top', 'left', 'right']}>
       <ScrollView
         contentContainerStyle={{
-          maxWidth: layout.contentMaxWidth,
-          alignSelf: 'center',
+          ...(layout.contentMaxWidth ? { maxWidth: layout.contentMaxWidth, alignSelf: 'center' } : {}),
           width: '100%',
           padding: spacing.lg,
           paddingTop: spacing.sm,

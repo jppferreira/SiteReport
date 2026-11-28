@@ -32,11 +32,14 @@ export type TabletBreakpoint = {
 
 function classify(window: ScaledSize): TabletBreakpoint {
   const { width, height } = window;
-  const isTablet = width >= 768;
+  const narrowDimension = Math.min(width, height);
+  
+  // iPad: min dimension >= 600 AND width >= 700
+  // This excludes iPhone landscape (932x430) but includes iPad mini portrait (744x1133)
+  const isTablet = narrowDimension >= 600 && width >= 700;
   
   // Use the smaller dimension to determine device size class
   // This ensures 11″ landscape (1194×834) is classified as compact
-  const narrowDimension = Math.min(width, height);
   const isCompact = narrowDimension < 1024;
   const isRegular = narrowDimension >= 1024;
   const isLandscape = width > height;

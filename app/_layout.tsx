@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/lexend';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, LogBox, Platform, StyleSheet } from 'react-native';
@@ -152,15 +152,6 @@ export default function RootLayout() {
     });
     return () => subscription.remove();
   }, []);
-
-  // Dismiss any presented sheets when navigating via deep links
-  const router = useRouter();
-  const segments = useSegments();
-  useEffect(() => {
-    if (router.canDismiss()) {
-      router.dismissAll();
-    }
-  }, [segments, router]);
 
   // Font files ship with the app. A failed or stalled load must not leave
   // the native splash up when the device is offline.

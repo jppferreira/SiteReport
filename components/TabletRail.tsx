@@ -190,7 +190,7 @@ export function TabletRail() {
               numberOfLines={1}
               style={{ marginTop: spacing.xxs }}
             >
-              {t('settings.title')}
+              {t('rail.account')}
             </Text>
           ) : null}
         </Pressable>

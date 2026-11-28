@@ -251,8 +251,7 @@ export default function BusinessProfileScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           contentContainerStyle={{
-            maxWidth: layout.contentMaxWidth,
-            alignSelf: 'center',
+            ...(layout.contentMaxWidth ? { maxWidth: layout.contentMaxWidth, alignSelf: 'center' } : {}),
             width: '100%',
             paddingHorizontal: spacing.lg,
             paddingBottom: spacing.xl,

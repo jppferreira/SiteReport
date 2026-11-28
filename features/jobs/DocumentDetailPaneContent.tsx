@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, IconButton, LoadingState, StatusBadge, Text } from '@/components';
 import { documentsRepository } from '@/database';
@@ -20,10 +20,23 @@ type DocumentDetailPaneContentProps = {
  * Document detail content for iPad split view detail pane.
  * Shows document header, status, timeline, and quick actions.
  */
+/**
+ * Parse amount string (e.g. "10.50") to pence (1050).
+ */
+function parseAmountToPence(amount: unknown): number {
+  const str = typeof amount === 'string' ? amount : String(amount ?? '');
+  const cleaned = str.replace(/[£,\s]/g, '');
+  if (!cleaned || cleaned === '.' || !/^\d+(\.\d{0,2})?$/.test(cleaned)) return 0;
+  const [whole = '0', frac = ''] = cleaned.split('.');
+  const pence = Number(whole) * 100 + Number((frac + '00').slice(0, 2));
+  return Number.isFinite(pence) ? pence : 0;
+}
+
 export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetailPaneContentProps) {
   const { colors, spacing, radius } = useTheme();
   const { t } = useI18n();
   const [doc, setDoc] = useState<TradeDocument | null>(null);
+  const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -31,6 +44,13 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
     try {
       const loaded = await documentsRepository.getDocument(documentId);
       setDoc(loaded);
+      
+      // Load job details for customer info
+      if (loaded?.jobId) {
+        const { jobsRepository } = await import('@/database');
+        const jobData = await jobsRepository.getJob(loaded.jobId);
+        setJob(jobData);
+      }
     } finally {
       setLoading(false);
     }
@@ -128,18 +148,71 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
           gap: spacing.sm,
         }}
       >
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Text variant="h3" numberOfLines={1} style={{ flex: 1 }}>
               {kindLabel} {doc.number ? `#${doc.number}` : ''}
             </Text>
             <StatusBadge label={statusLabel} tone={badgeTone} />
           </View>
+          {doc.title && (
+            <Text variant="body" color={colors.textSecondary} numberOfLines={1}>
+              {doc.title}
+            </Text>
+          )}
         </View>
         <IconButton name="close" accessibilityLabel={t('common.close')} onPress={onClose} />
       </View>
 
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
+        {/* Customer/Address/Job Card */}
+        {job && (
+          <Card style={{ backgroundColor: colors.surfaceSunken, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm }}>
+            {job.clientName && (
+              <View>
+                <Text variant="caption" color={colors.textSecondary}>
+                  Customer
+                </Text>
+                <Text variant="body" style={{ marginTop: 2 }}>
+                  {job.clientName}
+                </Text>
+              </View>
+            )}
+            {job.siteAddress && (
+              <View>
+                <Text variant="caption" color={colors.textSecondary}>
+                  Address
+                </Text>
+                <Text variant="body" style={{ marginTop: 2 }}>
+                  {job.siteAddress}
+                </Text>
+              </View>
+            )}
+            <View>
+              <Text variant="caption" color={colors.textSecondary}>
+                Job
+              </Text>
+              <Text variant="body" style={{ marginTop: 2 }}>
+                {job.title}
+              </Text>
+            </View>
+          </Card>
+        )}
+
+        {/* Send Button */}
+        {doc.kind !== 'report' && (
+          <Button
+            label={doc.kind === 'invoice' ? t('documents.sendInvoice') : t('documents.sendQuote')}
+            variant="accent"
+            onPress={() => {
+              onClose();
+              router.push(`/document/${doc.id}/send`);
+            }}
+            icon={<Ionicons name="send" size={18} color={colors.textInverse} />}
+            fullWidth
+          />
+        )}
+
         {/* Price Lines */}
         {(doc.kind === 'quote' || doc.kind === 'invoice') && pricing && (
           <Card style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm }}>
@@ -158,7 +231,7 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                     <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
                       {line.description}
                     </Text>
-                    <Text variant="body">{formatPence(line.pence || 0)}</Text>
+                    <Text variant="body">{formatPence(parseAmountToPence(line.amount))}</Text>
                   </View>
                 ))}
               </View>
@@ -175,7 +248,7 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                     <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
                       {line.description}
                     </Text>
-                    <Text variant="body">{formatPence(line.pence || 0)}</Text>
+                    <Text variant="body">{formatPence(parseAmountToPence(line.amount))}</Text>
                   </View>
                 ))}
               </View>
@@ -192,7 +265,7 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                     <Text variant="body" color={colors.textSecondary} style={{ flex: 1 }}>
                       {line.description}
                     </Text>
-                    <Text variant="body">{formatPence(line.pence || 0)}</Text>
+                    <Text variant="body">{formatPence(parseAmountToPence(line.amount))}</Text>
                   </View>
                 ))}
               </View>
@@ -260,6 +333,77 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
             </View>
           ))}
         </Card>
+
+        {/* Update Status */}
+        {doc.kind !== 'report' && (
+          <Card style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm }}>
+            <Text variant="bodyMedium" style={{ fontWeight: '600', marginBottom: spacing.xs }}>
+              Update Status
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+              {doc.kind === 'quote' && status !== 'sent' && (
+                <Pressable
+                  onPress={() => {
+                    // Mark as sent
+                  }}
+                  style={{
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.sm,
+                    backgroundColor: colors.surfaceSunken,
+                    borderRadius: radius.md,
+                  }}
+                >
+                  <Text variant="caption">Mark as sent</Text>
+                </Pressable>
+              )}
+              {doc.kind === 'quote' && status === 'sent' && (
+                <Pressable
+                  onPress={() => {
+                    // Mark as accepted
+                  }}
+                  style={{
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.sm,
+                    backgroundColor: colors.surfaceSunken,
+                    borderRadius: radius.md,
+                  }}
+                >
+                  <Text variant="caption">Mark as accepted</Text>
+                </Pressable>
+              )}
+              {doc.kind === 'invoice' && status !== 'sent' && (
+                <Pressable
+                  onPress={() => {
+                    // Mark as sent
+                  }}
+                  style={{
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.sm,
+                    backgroundColor: colors.surfaceSunken,
+                    borderRadius: radius.md,
+                  }}
+                >
+                  <Text variant="caption">Mark as sent</Text>
+                </Pressable>
+              )}
+              {doc.kind === 'invoice' && status !== 'paid' && (
+                <Pressable
+                  onPress={() => {
+                    // Mark as paid
+                  }}
+                  style={{
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.sm,
+                    backgroundColor: colors.surfaceSunken,
+                    borderRadius: radius.md,
+                  }}
+                >
+                  <Text variant="caption">Mark as paid</Text>
+                </Pressable>
+              )}
+            </View>
+          </Card>
+        )}
 
         {/* Actions */}
         <View style={{ gap: spacing.sm }}>

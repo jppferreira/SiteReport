@@ -24,9 +24,9 @@ describe('Document timeline derivation', () => {
     }
 
     expect(events).toHaveLength(3);
-    expect(events[0].label).toBe('Created');
-    expect(events[1].label).toBe('Sent');
-    expect(events[2].label).toBe('Paid');
+    expect(events[0]!.label).toBe('Created');
+    expect(events[1]!.label).toBe('Sent');
+    expect(events[2]!.label).toBe('Paid');
   });
 
   it('derives quote timeline with Created, Sent, Accepted', () => {
@@ -49,9 +49,9 @@ describe('Document timeline derivation', () => {
     }
 
     expect(events).toHaveLength(3);
-    expect(events[0].label).toBe('Created');
-    expect(events[1].label).toBe('Sent');
-    expect(events[2].label).toBe('Accepted');
+    expect(events[0]!.label).toBe('Created');
+    expect(events[1]!.label).toBe('Sent');
+    expect(events[2]!.label).toBe('Accepted');
   });
 
   it('derives draft invoice timeline with only Created', () => {
@@ -74,7 +74,7 @@ describe('Document timeline derivation', () => {
     }
 
     expect(events).toHaveLength(1);
-    expect(events[0].label).toBe('Created');
+    expect(events[0]!.label).toBe('Created');
   });
 
   it('derives sent quote timeline without acceptance', () => {
@@ -97,8 +97,8 @@ describe('Document timeline derivation', () => {
     }
 
     expect(events).toHaveLength(2);
-    expect(events[0].label).toBe('Created');
-    expect(events[1].label).toBe('Sent');
+    expect(events[0]!.label).toBe('Created');
+    expect(events[1]!.label).toBe('Sent');
   });
 
   it('ignores acceptedAt for invoices and paidAt for quotes', () => {
@@ -121,7 +121,7 @@ describe('Document timeline derivation', () => {
     }
 
     expect(invoiceEvents).toHaveLength(3);
-    expect(invoiceEvents[2].label).toBe('Paid');
+    expect(invoiceEvents[2]!.label).toBe('Paid');
 
     const quote = {
       kind: 'quote',
@@ -142,6 +142,6 @@ describe('Document timeline derivation', () => {
     }
 
     expect(quoteEvents).toHaveLength(3);
-    expect(quoteEvents[2].label).toBe('Accepted');
+    expect(quoteEvents[2]!.label).toBe('Accepted');
   });
 });

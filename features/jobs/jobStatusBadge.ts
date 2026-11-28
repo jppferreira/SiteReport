@@ -15,7 +15,8 @@ export function deriveJobStatusBadge(
   reportComplete: boolean,
   t: (key: string) => string
 ): JobStatusBadge {
-  if (job.status === 'complete' && reportComplete) {
+  // If report is complete, show success status regardless of job.status
+  if (reportComplete) {
     return { label: t('common.complete'), tone: 'success' };
   }
 
