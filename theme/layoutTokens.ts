@@ -61,7 +61,7 @@ export function getLayoutTokens(breakpoint: TabletBreakpoint): LayoutTokens {
   // Portrait: 11″ (compact) vs 12.9″ (regular)
   return {
     rail: isCompact ? 80 : 88, // Icon-only at 11″, full at 12.9″
-    listColumn: isCompact ? 320 : 376,
+    listColumn: isCompact ? 320 : 359,
     contentMaxWidth: isCompact ? 720 : 800,
     inspector: isCompact ? 288 : 320,
     panePadding: isCompact ? 24 : 32,

@@ -211,6 +211,16 @@ export function JobsScreenTablet() {
           ]}
         >
           <View style={styles.headerBlock}>
+            <View style={[styles.headerRow, { justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }]}>
+              <Text variant="h2">{t('tabs.jobs')}</Text>
+              <IconButton
+                name="add-circle"
+                accessibilityLabel={t('jobs.newJob')}
+                onPress={() => router.push('/job/new')}
+                size={28}
+              />
+            </View>
+
             <View style={styles.headerRow}>
               {searchOpen ? (
                 <View style={styles.searchModeRow}>
