@@ -43,6 +43,10 @@ const de = deepMerge(enUS, {
     toolbox: 'Werkzeug',
     settings: 'Einstellungen',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Werkzeug',
     subtitle: 'Messen, Wasserwaage und Notizen für die Baustelle',

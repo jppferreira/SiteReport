@@ -6,9 +6,11 @@ import { Image, type ImageSourcePropType, Pressable, ScrollView, StyleSheet, Vie
 
 import { BottomSheet, Button, Screen, Text } from '@/components';
 import { useJobs } from '@/hooks/useJobs';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useI18n } from '@/i18n/useI18n';
 import type { Job } from '@/models';
 import { fontFamily, useTheme } from '@/theme';
+import { getLayoutTokens } from '@/theme/layoutTokens';
 
 const ILLUSTRATIONS = {
   measure: {
@@ -30,6 +32,8 @@ type JobTool = 'measure' | 'notes';
 export default function ToolboxScreen() {
   const { colors, spacing, radius, scheme } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
+  const layout = getLayoutTokens(breakpoint);
   const tabBarHeight = useBottomTabBarHeight();
   const { jobs, refresh } = useJobs();
   const [pickJobFor, setPickJobFor] = useState<JobTool | null>(null);
@@ -77,6 +81,9 @@ export default function ToolboxScreen() {
 
       <ScrollView
         contentContainerStyle={{
+          maxWidth: layout.contentMaxWidth,
+          alignSelf: 'center',
+          width: '100%',
           padding: spacing.lg,
           paddingTop: spacing.lg,
           paddingBottom: spacing.lg + tabBarHeight,

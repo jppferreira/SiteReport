@@ -43,6 +43,10 @@ const fr = deepMerge(enUS, {
     toolbox: 'Outils',
     settings: 'Réglages',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Outils',
     subtitle: 'Mesure, niveau et notes pour le chantier',

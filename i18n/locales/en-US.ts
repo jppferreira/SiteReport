@@ -48,6 +48,10 @@ const enUS = {
     settings: 'Settings',
   },
 
+  rail: {
+    account: 'Account',
+  },
+
   root: {
     dbErrorTitle: "Trade Report couldn't open your jobs",
     dbErrorDescription: "The on-device database didn't start. Your files are still on this device.",

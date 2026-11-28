@@ -43,6 +43,10 @@ const pt = deepMerge(enUS, {
     toolbox: 'Ferramentas',
     settings: 'Definições',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Ferramentas',
     subtitle: 'Medir, nível e notas para a obra',

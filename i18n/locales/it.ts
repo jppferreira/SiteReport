@@ -43,6 +43,10 @@ const it = deepMerge(enUS, {
     toolbox: 'Strumenti',
     settings: 'Impostazioni',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Strumenti',
     subtitle: 'Misura, livella e note per il cantiere',

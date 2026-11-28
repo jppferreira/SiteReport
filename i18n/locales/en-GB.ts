@@ -85,6 +85,10 @@ const enGBOverrides = {
     documents: 'Documents',
     toolbox: 'Toolbox',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Toolbox',
     subtitle: 'Measure, level, and notes for the job site',

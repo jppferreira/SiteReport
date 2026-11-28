@@ -43,6 +43,10 @@ const pl = deepMerge(enUS, {
     toolbox: 'Narzędzia',
     settings: 'Ustawienia',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Narzędzia',
     subtitle: 'Pomiar, poziomica i notatki na budowie',

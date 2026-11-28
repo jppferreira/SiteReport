@@ -43,6 +43,10 @@ const nl = deepMerge(enUS, {
     toolbox: 'Gereedschap',
     settings: 'Instellingen',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Gereedschap',
     subtitle: 'Meten, waterpas en notities voor op de klus',

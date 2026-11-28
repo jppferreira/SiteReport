@@ -43,6 +43,10 @@ const sv = deepMerge(enUS, {
     toolbox: 'Verktyg',
     settings: 'Inställningar',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Verktyg',
     subtitle: 'Mät, vattenpass och anteckningar på jobbet',

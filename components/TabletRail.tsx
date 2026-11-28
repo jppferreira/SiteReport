@@ -53,7 +53,7 @@ export function TabletRail() {
     },
     {
       key: 'settings',
-      label: t('settings.title'),
+      label: t('rail.account'),
       icon: 'person-circle-outline',
       iconFocused: 'person-circle',
       route: '/(tabs)/settings',
