@@ -55,7 +55,7 @@ type PreviewStyleTrayProps = {
   template: ReportTemplateId;
   pendingProTemplate: ReportTemplateId | null;
   onSelectTemplate: (id: ReportTemplateId) => void;
-  photoLayout?: string;
+  photoLayout?: 'fullWidth' | 'sideBySide' | 'compact';
   onUnlockPro: () => void;
   onColourLocked: () => void;
   onReviewLocked: () => void;
@@ -114,6 +114,7 @@ export function PreviewStyleTray({
   onShare,
   tradeFilter,
   onTradeFilter,
+  photoLayout = 'fullWidth',
 }: PreviewStyleTrayProps) {
   const { colors, radius, spacing, shadows } = useTheme();
   const { t } = useI18n();
@@ -293,7 +294,7 @@ export function PreviewStyleTray({
         <>
           {/* Eyebrow + Heading */}
           <View style={{ gap: spacing.xs, marginBottom: spacing.sm }}>
-            <Text variant="overline" color={colors.textSecondary} style={{ letterSpacing: 0.5 }}>
+            <Text variant="caption" color={colors.textSecondary} style={{ letterSpacing: 0.5, fontWeight: '600', textTransform: 'uppercase' }}>
               STYLE
             </Text>
             <Text variant="h2" color={colors.textPrimary}>
@@ -414,9 +415,9 @@ export function PreviewStyleTray({
                   </Text>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Pressable
-                      onPress={() => {
-                        const prefs = getPreferences();
-                        void prefs.then((p) => savePreferences({ ...p, photoAnnotationLayout: 'fullWidth' }));
+                      onPress={async () => {
+                        const prefs = await getPreferences();
+                        await savePreferences({ ...prefs, photoAnnotationLayout: 'fullWidth' });
                       }}
                       style={[
                         {
@@ -436,9 +437,9 @@ export function PreviewStyleTray({
                       </Text>
                     </Pressable>
                     <Pressable
-                      onPress={() => {
-                        const prefs = getPreferences();
-                        void prefs.then((p) => savePreferences({ ...p, photoAnnotationLayout: 'compact' }));
+                      onPress={async () => {
+                        const prefs = await getPreferences();
+                        await savePreferences({ ...prefs, photoAnnotationLayout: 'sideBySide' });
                       }}
                       style={[
                         {
@@ -448,12 +449,12 @@ export function PreviewStyleTray({
                           alignItems: 'center',
                           justifyContent: 'center',
                         },
-                        photoLayout === 'compact'
+                        photoLayout === 'sideBySide'
                           ? { backgroundColor: colors.ctaDark }
                           : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
                       ]}
                     >
-                      <Text variant="caption" color={photoLayout === 'compact' ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '500' }}>
+                      <Text variant="caption" color={photoLayout === 'sideBySide' ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '500' }}>
                         Compact
                       </Text>
                     </Pressable>
