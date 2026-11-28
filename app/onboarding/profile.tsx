@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text } from '@/components';
+import { CenteredCard, FIELD_STACK_GAP, Input, LocalImage, PermissionNotice, Text } from '@/components';
 import { OnboardingHeading, OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -105,48 +105,50 @@ export default function OnboardingProfile() {
       secondaryLabel={t('onboarding.profileSkip')}
       onSecondary={() => finish('/(tabs)/jobs', false)}
     >
-      <OnboardingHeading title={t('onboarding.profileTitle')} subtitle={t('onboarding.profileSubtitle')} />
+      <CenteredCard>
+        <OnboardingHeading title={t('onboarding.profileTitle')} subtitle={t('onboarding.profileSubtitle')} />
 
-      <View style={{ marginTop: spacing.xl, gap: spacing.lg }}>
-        <View style={{ gap: FIELD_STACK_GAP }}>
-          <Input
-            label={t('onboarding.profileBusinessName')}
-            value={businessName}
-            onChangeText={setBusinessName}
-            autoCapitalize="words"
-          />
-          <Input
-            label={t('onboarding.profileYourName')}
-            value={ownerName}
-            onChangeText={setOwnerName}
-            autoCapitalize="words"
-          />
+        <View style={{ marginTop: spacing.xl, gap: spacing.lg }}>
+          <View style={{ gap: FIELD_STACK_GAP }}>
+            <Input
+              label={t('onboarding.profileBusinessName')}
+              value={businessName}
+              onChangeText={setBusinessName}
+              autoCapitalize="words"
+            />
+            <Input
+              label={t('onboarding.profileYourName')}
+              value={ownerName}
+              onChangeText={setOwnerName}
+              autoCapitalize="words"
+            />
+          </View>
+
+          <Pressable
+            onPress={handlePickLogo}
+            accessibilityRole="button"
+            accessibilityLabel={logoLabel}
+            style={[
+              styles.logoRow,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: radius.lg,
+                paddingHorizontal: spacing.md,
+              },
+            ]}
+          >
+            <View style={[styles.logoMark, { backgroundColor: colors.accentSoft, borderRadius: 10 }]}>
+              {logoUri ? <LocalImage uri={logoUri} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+            </View>
+            <Text variant="body" style={styles.logoLabel}>
+              {logoLabel}
+            </Text>
+          </Pressable>
         </View>
 
-        <Pressable
-          onPress={handlePickLogo}
-          accessibilityRole="button"
-          accessibilityLabel={logoLabel}
-          style={[
-            styles.logoRow,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderRadius: radius.lg,
-              paddingHorizontal: spacing.md,
-            },
-          ]}
-        >
-          <View style={[styles.logoMark, { backgroundColor: colors.accentSoft, borderRadius: 10 }]}>
-            {logoUri ? <LocalImage uri={logoUri} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-          </View>
-          <Text variant="body" style={styles.logoLabel}>
-            {logoLabel}
-          </Text>
-        </Pressable>
-      </View>
-
-      <PermissionNotice visible={permissionDenied} kind="library" onDismiss={() => setPermissionDenied(false)} />
+        <PermissionNotice visible={permissionDenied} kind="library" onDismiss={() => setPermissionDenied(false)} />
+      </CenteredCard>
     </OnboardingScreen>
   );
 }
