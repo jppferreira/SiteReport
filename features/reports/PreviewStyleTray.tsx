@@ -304,45 +304,46 @@ export function PreviewStyleTray({
 
           <SegmentedTabs tab={tab} onChange={onTabChange} />
 
-          {/* Trade filter chips for templates tab */}
-          {tab === 'templates' && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: spacing.sm }}>
-              {[
-                { key: 'all' as const, label: t('preview.filterAll') },
-                { key: 'plumbing' as const, label: t('preview.filterPlumbing') },
-                { key: 'electrical' as const, label: t('preview.filterElectrical') },
-                { key: 'kitchens' as const, label: t('preview.filterKitchens') },
-              ].map((chip) => {
-                const active = chip.key === tradeFilter;
-                return (
-                  <Pressable
-                    key={chip.key}
-                    onPress={() => onTradeFilter(chip.key)}
-                    style={[
-                      {
-                        paddingHorizontal: 14,
-                        paddingVertical: 8,
-                        borderRadius: 999,
-                      },
-                      active
-                        ? { backgroundColor: colors.ctaDark }
-                        : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
-                    ]}
-                  >
-                    <Text variant="caption" color={active ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '600' }}>
-                      {chip.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          )}
-
+          {/* Scrollable content */}
           <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: spacing.md, gap: spacing.md }}
             showsVerticalScrollIndicator={false}
           >
+            {/* Trade filter chips for templates tab - wrapping flex row */}
+            {tab === 'templates' && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[
+                  { key: 'all' as const, label: t('preview.filterAll') },
+                  { key: 'plumbing' as const, label: t('preview.filterPlumbing') },
+                  { key: 'electrical' as const, label: t('preview.filterElectrical') },
+                  { key: 'kitchens' as const, label: t('preview.filterKitchens') },
+                ].map((chip) => {
+                  const active = chip.key === tradeFilter;
+                  return (
+                    <Pressable
+                      key={chip.key}
+                      onPress={() => onTradeFilter(chip.key)}
+                      style={[
+                        {
+                          paddingHorizontal: 14,
+                          paddingVertical: 8,
+                          borderRadius: 999,
+                        },
+                        active
+                          ? { backgroundColor: colors.ctaDark }
+                          : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                      ]}
+                    >
+                      <Text variant="caption" color={active ? colors.textInverse : colors.textPrimary} style={{ fontWeight: '600' }}>
+                        {chip.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+
             {tab === 'templates' ? (
               <View style={{ gap: spacing.md }}>
                 {/* Choose a layout heading with count */}
@@ -492,6 +493,7 @@ export function PreviewStyleTray({
           {/* Pinned footer with Create PDF button */}
           <View style={{ paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
             <Button
+              variant="accent"
               label={ctaLabel}
               onPress={onCreatePdf}
               icon={<Ionicons name="document-text-outline" size={18} color={colors.textInverse} />}

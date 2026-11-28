@@ -11,6 +11,7 @@ import {
   LoadingState,
   NavigationHeader,
   Screen,
+  Text,
   useToast,
 } from '@/components';
 import { jobChecklistsRepository, jobsRepository, photosRepository, reportsRepository } from '@/database';
@@ -77,7 +78,7 @@ function paramId(value: string | string[] | undefined): string {
 export default function ReportPreviewScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = paramId(params.id);
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const { showToast } = useToast();
@@ -386,23 +387,69 @@ export default function ReportPreviewScreen() {
     <Screen edges={['top', 'left', 'right']}>
       <NavigationHeader
         title={previewTitle}
+        subtitle={
+          breakpoint.isTablet && document && !loading && !errorMessage && !isCommercial
+            ? 'Tap a photo to change it, or tap text to edit it.'
+            : undefined
+        }
         onBack={() => router.back()}
         right={
           document && !loading && !errorMessage && !isCommercial ? (
             <View style={styles.headerActions}>
-              <IconButton
-                name="create-outline"
-                accessibilityLabel={t('documents.actionEditJob')}
-                onPress={() => router.push(`/job/${id}`)}
-              />
-              <IconButton
-                name="color-palette-outline"
-                accessibilityLabel={t('preview.changeStyleA11y')}
-                onPress={() => {
-                  setTrayTab('colour');
-                  setTrayExpanded(true);
-                }}
-              />
+              {breakpoint.isTablet ? (
+                <Pressable
+                  onPress={() => setTextEditField('title')}
+                  style={[
+                    styles.editTextPill,
+                    {
+                      backgroundColor: colors.surfaceSunken,
+                      borderRadius: radius.pill,
+                      paddingHorizontal: spacing.md,
+                      paddingVertical: spacing.xs,
+                      marginRight: spacing.sm,
+                    },
+                  ]}
+                >
+                  <Text variant="caption" color={colors.textPrimary}>
+                    Edit text
+                  </Text>
+                </Pressable>
+              ) : null}
+              {breakpoint.isTablet && reportState === 'fresh' && !templateMismatch ? (
+                <View
+                  style={[
+                    styles.reportStatePill,
+                    {
+                      backgroundColor: colors.accentSoft,
+                      borderRadius: radius.pill,
+                      paddingHorizontal: spacing.md,
+                      paddingVertical: spacing.xs,
+                      marginRight: spacing.sm,
+                    },
+                  ]}
+                >
+                  <Text variant="caption" color={colors.accent} style={{ fontWeight: '600', letterSpacing: 0.3 }}>
+                    REPORT UP TO DATE
+                  </Text>
+                </View>
+              ) : null}
+              {!breakpoint.isTablet && (
+                <>
+                  <IconButton
+                    name="create-outline"
+                    accessibilityLabel={t('documents.actionEditJob')}
+                    onPress={() => router.push(`/job/${id}`)}
+                  />
+                  <IconButton
+                    name="color-palette-outline"
+                    accessibilityLabel={t('preview.changeStyleA11y')}
+                    onPress={() => {
+                      setTrayTab('colour');
+                      setTrayExpanded(true);
+                    }}
+                  />
+                </>
+              )}
             </View>
           ) : null
         }
@@ -704,6 +751,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+  },
+  editTextPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  reportStatePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   body: {
     flex: 1,

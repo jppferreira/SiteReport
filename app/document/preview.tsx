@@ -219,7 +219,11 @@ export default function CommercialDocumentPreviewScreen() {
 
     return (
       <Screen edges={['top', 'left', 'right']}>
-        <NavigationHeader title={screenTitle} onBack={() => goBack(`/document/${doc.id}`)} />
+        <NavigationHeader
+          title={`${doc.number ? doc.number + ' · ' : ''}${screenTitle}`}
+          subtitle="Check your quote before sending."
+          onBack={() => goBack(`/document/${doc.id}`)}
+        />
 
         <View style={[styles.body, { backgroundColor: colors.surfaceSunken, flexDirection: 'row' }]}>
           {/* PDF preview pane - centered */}
@@ -239,6 +243,8 @@ export default function CommercialDocumentPreviewScreen() {
               styles.inspector,
               {
                 width: layout.inspector,
+                flexGrow: 0,
+                flexShrink: 0,
                 backgroundColor: colors.background,
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderLeftColor: colors.border,
@@ -276,15 +282,53 @@ export default function CommercialDocumentPreviewScreen() {
                       },
                     ]}
                   >
-                    {/* Thumbnail placeholder */}
+                    {/* Mini template preview */}
                     <View
                       style={{
                         height: 80,
                         borderRadius: radius.sm,
-                        backgroundColor: colors.surfaceSunken,
+                        backgroundColor: '#fff',
+                        borderWidth: 1,
+                        borderColor: colors.border,
                         marginBottom: spacing.xs,
+                        overflow: 'hidden',
                       }}
-                    />
+                    >
+                      {option.id === 'classic' ? (
+                        <View style={{ flex: 1 }}>
+                          <View style={{ height: 16, backgroundColor: colors.accent }} />
+                          <View style={{ padding: 6, gap: 3 }}>
+                            <View style={{ height: 3, backgroundColor: colors.border, width: '70%' }} />
+                            <View style={{ height: 3, backgroundColor: colors.border, width: '50%' }} />
+                            <View style={{ height: 8, marginTop: 4 }} />
+                            <View style={{ height: 2, backgroundColor: colors.surfaceSunken, width: '100%' }} />
+                            <View style={{ height: 2, backgroundColor: colors.surfaceSunken, width: '100%' }} />
+                          </View>
+                        </View>
+                      ) : option.id === 'bold' ? (
+                        <View style={{ flex: 1 }}>
+                          <View style={{ height: 20, backgroundColor: '#1a1a1a', padding: 4 }}>
+                            <View style={{ height: 2, backgroundColor: '#fff', width: '60%' }} />
+                          </View>
+                          <View style={{ padding: 6, gap: 2 }}>
+                            <View style={{ height: 3, backgroundColor: colors.border, width: '65%' }} />
+                            <View style={{ height: 8, marginTop: 2 }} />
+                            <View style={{ height: 3, backgroundColor: '#f5f5f5', width: '100%' }} />
+                            <View style={{ height: 3, backgroundColor: '#fff', width: '100%' }} />
+                            <View style={{ height: 3, backgroundColor: '#f5f5f5', width: '100%' }} />
+                          </View>
+                        </View>
+                      ) : (
+                        <View style={{ flex: 1, padding: 6, gap: 3 }}>
+                          <View style={{ height: 3, backgroundColor: colors.border, width: '55%' }} />
+                          <View style={{ height: 2, backgroundColor: colors.border, width: '45%' }} />
+                          <View style={{ height: 10, marginTop: 4 }} />
+                          <View style={{ height: 1, backgroundColor: colors.border, width: '100%' }} />
+                          <View style={{ height: 2, backgroundColor: colors.surfaceSunken, width: '100%', marginTop: 2 }} />
+                          <View style={{ height: 2, backgroundColor: colors.surfaceSunken, width: '100%' }} />
+                        </View>
+                      )}
+                    </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                       <Text variant="bodyMedium" color={colors.textPrimary}>
                         {option.label}

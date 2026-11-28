@@ -141,16 +141,17 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          paddingHorizontal: spacing.lg,
+          paddingLeft: spacing.lg,
+          paddingRight: spacing.xs,
           paddingVertical: spacing.md,
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: colors.border,
           gap: spacing.sm,
         }}
       >
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flex: 1, gap: 4, minWidth: 0, paddingRight: spacing.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Text variant="h3" numberOfLines={1} style={{ flex: 1 }}>
+            <Text variant="h3" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
               {kindLabel} {doc.number ? `#${doc.number}` : ''}
             </Text>
             <StatusBadge label={statusLabel} tone={badgeTone} />
@@ -348,8 +349,14 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                 <>
                   <Pressable
                     onPress={async () => {
-                      await documentsRepository.markSent(doc.id);
-                      await load();
+                      console.log('[DetailPane] Mark as sent clicked for', doc.id);
+                      try {
+                        await documentsRepository.markSent(doc.id);
+                        console.log('[DetailPane] Mark sent successful, reloading');
+                        await load();
+                      } catch (error) {
+                        console.error('[DetailPane] Mark sent failed:', error);
+                      }
                     }}
                     style={[
                       {
@@ -369,8 +376,14 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                   </Pressable>
                   <Pressable
                     onPress={async () => {
-                      await documentsRepository.markAccepted(doc.id);
-                      await load();
+                      console.log('[DetailPane] Mark as accepted clicked for', doc.id);
+                      try {
+                        await documentsRepository.markAccepted(doc.id);
+                        console.log('[DetailPane] Mark accepted successful, reloading');
+                        await load();
+                      } catch (error) {
+                        console.error('[DetailPane] Mark accepted failed:', error);
+                      }
                     }}
                     style={[
                       {
@@ -390,8 +403,14 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                   </Pressable>
                   <Pressable
                     onPress={async () => {
-                      await documentsRepository.markDeclined(doc.id);
-                      await load();
+                      console.log('[DetailPane] Mark as declined clicked for', doc.id);
+                      try {
+                        await documentsRepository.markDeclined(doc.id);
+                        console.log('[DetailPane] Mark declined successful, reloading');
+                        await load();
+                      } catch (error) {
+                        console.error('[DetailPane] Mark declined failed:', error);
+                      }
                     }}
                     style={[
                       {
@@ -415,8 +434,14 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                 <>
                   <Pressable
                     onPress={async () => {
-                      await documentsRepository.markSent(doc.id);
-                      await load();
+                      console.log('[DetailPane] Mark as sent clicked for invoice', doc.id);
+                      try {
+                        await documentsRepository.markSent(doc.id);
+                        console.log('[DetailPane] Mark sent successful, reloading');
+                        await load();
+                      } catch (error) {
+                        console.error('[DetailPane] Mark sent failed:', error);
+                      }
                     }}
                     style={[
                       {
@@ -436,8 +461,14 @@ export function DocumentDetailPaneContent({ documentId, onClose }: DocumentDetai
                   </Pressable>
                   <Pressable
                     onPress={async () => {
-                      await documentsRepository.markPaid(doc.id);
-                      await load();
+                      console.log('[DetailPane] Mark as paid clicked for invoice', doc.id);
+                      try {
+                        await documentsRepository.markPaid(doc.id);
+                        console.log('[DetailPane] Mark paid successful, reloading');
+                        await load();
+                      } catch (error) {
+                        console.error('[DetailPane] Mark paid failed:', error);
+                      }
                     }}
                     style={[
                       {

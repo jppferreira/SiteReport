@@ -144,28 +144,54 @@ export function JobOverviewTablet({
         </View>
       </Card>
 
-      {/* Stats in 2-column grid */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        {stats.slice(0, 6).map((stat) => (
-          <Card
-            key={stat.id}
-            style={{
-              width: 'calc(50% - 6px)' as any,
-              backgroundColor: colors.surface,
-              borderRadius: radius.lg,
-              padding: spacing.md,
-              gap: spacing.xs,
-            }}
-          >
-            <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
-              {stat.title}
-            </Text>
-            <Text variant="h3" numberOfLines={1}>
-              {stat.subtitle}
-            </Text>
-          </Card>
-        ))}
-      </View>
+      {/* Stats Card with 2-column grid */}
+      <Card
+        style={{
+          backgroundColor: colors.surface,
+          borderRadius: radius.lg,
+          padding: spacing.md,
+        }}
+      >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+          {stats.slice(0, 6).map((stat) => (
+            <View
+              key={stat.id}
+              style={{
+                width: 'calc(50% - 8px)' as any,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+              }}
+            >
+              <Ionicons
+                name={
+                  stat.id === 'photos'
+                    ? 'images-outline'
+                    : stat.id === 'measure'
+                      ? 'resize-outline'
+                      : stat.id === 'checklist'
+                        ? 'list-outline'
+                        : stat.id === 'notes'
+                          ? 'document-text-outline'
+                          : stat.id === 'signature'
+                            ? 'create-outline'
+                            : 'cash-outline'
+                }
+                size={20}
+                color={colors.textSecondary}
+              />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
+                  {stat.title}
+                </Text>
+                <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
+                  {stat.subtitle}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </Card>
 
       {/* Template Card */}
       <Card
@@ -333,16 +359,17 @@ function DocumentTimelineRow({
       </View>
 
       {/* Document card */}
-      <Card
-        onPress={onPress}
-        style={{
-          flex: 1,
-          backgroundColor: colors.surface,
-          borderRadius: radius.md,
-          padding: spacing.md,
-          gap: spacing.md,
-        }}
-      >
+      <View style={{ flex: 1 }}>
+        <Card
+          onPress={onPress}
+          style={{
+            backgroundColor: colors.surface,
+            borderRadius: radius.md,
+            padding: spacing.md,
+            gap: spacing.md,
+            flex: 1,
+          }}
+        >
         <View
           style={{
             width: 32,
@@ -380,6 +407,7 @@ function DocumentTimelineRow({
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
       </Card>
+      </View>
 
       {(showMarkPaid || showReminder) && (
         <View style={{ flexDirection: 'row', gap: spacing.xs, paddingLeft: 32 }}>
