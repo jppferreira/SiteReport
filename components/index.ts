@@ -16,6 +16,7 @@ export { SectionHeader } from './SectionHeader';
 export { StatusBadge } from './StatusBadge';
 export type { BadgeTone } from './StatusBadge';
 export { ProgressIndicator } from './ProgressIndicator';
+export { CircularProgress } from './CircularProgress';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { LoadingState } from './LoadingState';

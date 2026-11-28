@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, IconButton, StatusBadge, Text } from '@/components';
+import { Button, Card, CircularProgress, IconButton, StatusBadge, Text } from '@/components';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { useI18n } from '@/i18n/useI18n';
 import { DocumentKind, formatPence, Job, TradeDocument } from '@/models';
@@ -13,13 +13,17 @@ import { useTheme } from '@/theme';
 import { getLayoutTokens } from '@/theme/layoutTokens';
 import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { formatDate } from '@/utils/format';
+import { pluralize } from '@/utils/pluralization';
 
+import { deriveJobStatusBadge } from './jobStatusBadge';
 import type { ReportReadyStat } from './guidedChecklist';
 
 type JobOverviewTabletProps = {
   job: Job;
   stats: ReportReadyStat[];
   documents: TradeDocument[];
+  progressCompleted: number;
+  progressTotal: number;
   onCreatePdf: () => void;
   onSend: () => void;
   onChangeTemplate: () => void;
@@ -39,6 +43,8 @@ export function JobOverviewTablet({
   job,
   stats,
   documents,
+  progressCompleted,
+  progressTotal,
   onCreatePdf,
   onSend,
   onChangeTemplate,
@@ -61,6 +67,11 @@ export function JobOverviewTablet({
     return bTime - aTime;
   });
 
+  const progress = progressTotal > 0 ? progressCompleted / progressTotal : 0;
+  const reportComplete = progress === 1;
+
+  const statusBadge = deriveJobStatusBadge(job, reportComplete, t);
+
   return (
     <ScrollView
       contentContainerStyle={{
@@ -72,48 +83,71 @@ export function JobOverviewTablet({
         gap: spacing.lg,
       }}
     >
-      {/* Hero Section */}
+      {/* Header Section */}
       <View style={[styles.hero, { gap: spacing.sm }]}>
         <View style={styles.heroRow}>
           <Text variant="h2" numberOfLines={2} style={{ flex: 1 }}>
             {job.title}
           </Text>
-          <StatusBadge
-            label={job.status === 'complete' ? t('common.complete') : t('jobs.filterStatusDraft')}
-            tone={job.status === 'complete' ? 'success' : 'neutral'}
-          />
+          <StatusBadge label={statusBadge.label} tone={statusBadge.tone} />
         </View>
         {job.customerName ? (
-          <Text variant="body" color={colors.textSecondary}>
+          <Text variant="body" color={colors.textSecondary} numberOfLines={1}>
             {job.customerName}
           </Text>
         ) : null}
         {job.address ? (
-          <Text variant="bodySmall" color={colors.textSecondary}>
+          <Text variant="bodySmall" color={colors.textSecondary} numberOfLines={1}>
             {job.address}
           </Text>
         ) : null}
-        <Text variant="caption" color={colors.textTertiary}>
-          {formatDate(job.jobDate)}
-        </Text>
       </View>
 
-      {/* Stats Row */}
-      <View style={[styles.statsRow, { gap: spacing.sm }]}>
-        {stats.map((stat) => (
+      {/* Progress Hero Card */}
+      <Card
+        style={{
+          backgroundColor: colors.surface,
+          borderRadius: radius.xl,
+          padding: spacing.xl,
+          alignItems: 'center',
+          gap: spacing.md,
+        }}
+      >
+        <CircularProgress progress={progress} size={96} strokeWidth={8}>
+          {reportComplete && <Ionicons name="checkmark" size={48} color={colors.accent} />}
+        </CircularProgress>
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <Text variant="h3" style={{ textAlign: 'center' }}>
+            {reportComplete ? t('jobDetail.guided.reportReadyTitle') : t('jobDetail.guided.inProgress')}
+          </Text>
+          <Text variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+            {reportComplete
+              ? job.customerName
+                ? t('jobDetail.guided.reportReadySubtitle', { title: job.title, customer: job.customerName })
+                : t('jobDetail.guided.reportReadySubtitleNoCustomer', { title: job.title })
+              : `${progressCompleted} of ${progressTotal} steps complete`}
+          </Text>
+        </View>
+      </Card>
+
+      {/* Stats Grid */}
+      <View style={[styles.statsGrid, { gap: spacing.sm }]}>
+        {stats.slice(0, 4).map((stat) => (
           <Card
             key={stat.id}
             style={{
               ...styles.statCard,
               backgroundColor: colors.surface,
               borderRadius: radius.lg,
+              padding: spacing.md,
+              gap: spacing.xs,
             }}
           >
-            <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
-              {stat.subtitle}
-            </Text>
-            <Text variant="h3" numberOfLines={1} style={{ marginTop: 4 }}>
+            <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
               {stat.title}
+            </Text>
+            <Text variant="caption" color={colors.textSecondary} numberOfLines={2}>
+              {stat.subtitle}
             </Text>
           </Card>
         ))}
@@ -225,14 +259,22 @@ function DocumentTimelineRow({
         ? t('jobs.segmentReport')
         : t('jobs.segmentInvoice');
 
-  const statusLabel = documentStatusLabel(
-    document.kind as DocumentKind,
-    effectiveStatus({
-      kind: document.kind as DocumentKind,
-      status: document.status,
-      dueDate: document.dueDate,
-    })
-  );
+  const status = effectiveStatus({
+    kind: document.kind as DocumentKind,
+    status: document.status,
+    dueDate: document.dueDate,
+  });
+  const statusLabel = documentStatusLabel(document.kind as DocumentKind, status);
+
+  const kindIcon =
+    document.kind === 'quote'
+      ? 'document-text-outline'
+      : document.kind === 'invoice'
+        ? 'card-outline'
+        : 'reader-outline';
+
+  const badgeTone =
+    status === 'paid' || status === 'accepted' ? 'success' : status === 'overdue' ? 'destructive' : 'neutral';
 
   return (
     <Card
@@ -242,14 +284,33 @@ function DocumentTimelineRow({
         backgroundColor: colors.surface,
         borderRadius: radius.md,
         padding: spacing.md,
+        gap: spacing.md,
       }}
     >
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 8,
+          backgroundColor: colors.surfaceSunken,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Ionicons name={kindIcon} size={18} color={colors.textSecondary} />
+      </View>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text variant="bodyMedium" numberOfLines={1}>{kindLabel}</Text>
-        <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
-          {statusLabel}
-          {document.totalPence != null ? ` · ${formatPence(document.totalPence)}` : ''}
+        <Text variant="bodyMedium" numberOfLines={1}>
+          {kindLabel}
         </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' }}>
+          <StatusBadge label={statusLabel} tone={badgeTone} />
+          {document.totalPence != null && (
+            <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
+              {formatPence(document.totalPence)}
+            </Text>
+          )}
+        </View>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
     </Card>
@@ -265,13 +326,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 12,
   },
-  statsRow: {
+  statsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
   },
   statCard: {
-    flex: 1,
-    padding: 16,
-    minHeight: 80,
+    width: '48%',
+    minHeight: 90,
   },
   templateCard: {
     minHeight: 72,

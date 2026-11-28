@@ -63,6 +63,7 @@ import { deleteJobFiles } from '@/services/fileService';
 import { reportTemplateLabel } from '@/services/pdfService';
 import { useTheme } from '@/theme';
 import { formatDate, formatDateShort } from '@/utils/format';
+import { pluralize } from '@/utils/pluralization';
 import { goBack } from '@/utils/goBack';
 import { logger } from '@/utils/logger';
 
@@ -388,8 +389,10 @@ export default function JobOverviewScreen() {
           job={job}
           stats={readyStats}
           documents={documents}
+          progressCompleted={guided.completedCount}
+          progressTotal={guided.totalCount}
           onCreatePdf={() => router.push(`/job/${job.id}/preview`)}
-          onSend={() => router.push(`/job/${job.id}/send`)}
+          onSend={() => router.push(`/job/${job.id}/preview`)}
           onChangeTemplate={() => router.push(`/job/${job.id}/generate`)}
           onOpenDocument={(docId) => router.push(`/document/${docId}`)}
           onCreateReport={() => router.push(`/job/${job.id}/preview`)}
@@ -647,12 +650,12 @@ function buildReadyStats(
   const stats: ReportReadyStat[] = [
     {
       id: 'photos',
-      title: t('jobDetail.guided.stats.photos', { count: photoTotal }),
+      title: pluralize(photoTotal, 'photo'),
       subtitle: t('jobDetail.guided.stats.photosSub'),
     },
     {
       id: 'measure',
-      title: t('jobDetail.guided.stats.measure', { count: Math.max(photoCounts.during, 0) }),
+      title: pluralize(Math.max(photoCounts.during, 0), 'size'),
       subtitle: t('jobDetail.guided.stats.measureSub'),
     },
     {
