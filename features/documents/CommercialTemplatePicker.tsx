@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   chip: {
-    minWidth: 88,
+    minWidth: 100,
     alignItems: 'center',
     justifyContent: 'center',
   },
