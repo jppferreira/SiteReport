@@ -48,6 +48,10 @@ const enUS = {
     settings: 'Settings',
   },
 
+  rail: {
+    account: 'Account',
+  },
+
   root: {
     dbErrorTitle: "Trade Report couldn't open your jobs",
     dbErrorDescription: "The on-device database didn't start. Your files are still on this device.",
@@ -80,6 +84,8 @@ const enUS = {
     deleteConfirmDescription:
       'This will permanently remove its information, photos and generated reports from this device.',
     deleteConfirmLabel: 'Delete job',
+    ipadEmptyDetailMessage: 'Select a job to view details',
+    ipadEmptyDetailHint: 'Its quote, report or invoice opens here.',
     filterAll: 'All',
     filterDraft: 'Draft',
     filterComplete: 'Complete',
@@ -129,7 +135,7 @@ const enUS = {
     title: 'Job',
     notFound: 'This job could not be found',
     moreOptionsA11y: 'More options',
-    localOnlyBanner: 'Saved on this phone, not in the cloud. Keep a backup somewhere.',
+    localOnlyBanner: 'Saved on this device, not in the cloud. Keep a backup somewhere.',
     sectionDetails: 'Job details',
     sectionDetailsSubtitle: 'Title, client, address and date',
     sectionPhotos: 'Photos',
@@ -199,7 +205,7 @@ const enUS = {
       previewPdf: 'Preview PDF',
       unlockAfterPhotos: 'Create PDF after photos',
       unlockRequired: 'Finish required steps to create PDF',
-      savedNote: 'Saved on this phone · Back up in Settings',
+      savedNote: 'Saved on this device · Back up in Settings',
       introFirst:
         'Your first report: 7 steps, about 10 min. Do the 3 required ones to unlock Create PDF.',
       introAfterPhotos: 'Nice work. Add the after photos and your PDF is ready to create.',
@@ -349,7 +355,7 @@ const enUS = {
     addressProHint: 'Location on the stamp is a Pro feature',
     showOnPdf: 'Show on PDF',
     showOnPdfHint: 'Printed under each photo',
-    privacy: 'Saved only on your phone — never uploaded.',
+    privacy: 'Saved only on this device — never uploaded.',
   },
 
   sendEmail: {
@@ -786,6 +792,7 @@ const enUS = {
     invoiceTitle: 'Invoice preview',
     sendQuote: 'Send quote',
     sendInvoice: 'Send invoice',
+    sendReport: 'Send report',
     checkQuote: 'Check your quote before sending.',
     checkInvoice: 'Check your invoice before sending.',
     preparedFor: 'Prepared for',
@@ -1164,7 +1171,7 @@ const enUS = {
     postcodeAddressFilled: 'Address filled — edit if needed.',
     findAddress: 'Find address',
     enterAddressManually: "Can't see it? Enter the address manually",
-    savedLocallyHint: 'Saved to your customers on this phone for next time.',
+    savedLocallyHint: 'Saved to your customers on this device for next time.',
     useCustomer: 'Use %{name}',
     useCustomerFallback: 'Use customer',
     cancelNew: 'Back',
@@ -1324,7 +1331,18 @@ const enUS = {
 
   settings: {
     title: 'My Account',
+    iPadEmptyMessage: 'Select a section',
+    iPadEmptyHint: 'Choose from the list to view settings.',
+    iPadDetailHint: 'Open the full screen to edit this section.',
+    selectSectionHint: 'Settings detail will appear here.',
+    openFullScreen: 'Open full screen',
     openA11y: 'My Account',
+    editBusinessProfile: 'Edit business profile',
+    openFullEditor: 'Open full editor',
+    preferences: 'Preferences',
+    dataBackup: 'Data & backup',
+    privacy: 'Privacy',
+    about: 'About',
     noBusinessName: 'Add your business',
     avatarTitle: 'Profile character',
     avatarDescription:
@@ -1505,7 +1523,7 @@ const enUS = {
     usedByApp: 'Used by Trade Report',
     freeDeviceStorage: 'Free device storage',
     backupIntroIos:
-      'One file with your jobs, photos, signatures, and PDFs. Save to iCloud Drive uses the Apple ID already on this iPhone and keeps that zip only in your iCloud Drive. Save a copy opens the system folder picker.',
+      'One file with your jobs, photos, signatures, and PDFs. Save to iCloud Drive uses the Apple ID already on this device and keeps that zip only in your iCloud Drive. Save a copy opens the system folder picker.',
     backupIntroAndroid:
       'One file with your jobs, photos, signatures, and PDFs. Save to Google Drive opens the system save screen — switch to Google Drive if it opens on Downloads, then tap Save. In Expo Go it opens the share sheet — pick Google Drive there. Trade Report does not sign in to Google. Save a copy opens the system folder picker.',
     backupIntroOther:
@@ -1601,7 +1619,7 @@ const enUS = {
       "Jobs, customer names, addresses, job notes, photos, signatures, checklists, measurements, review links you enter, pricing for quotes or invoices, and generated PDF reports are stored only in this app's local storage on your phone or tablet. Trade Report does not operate a server that receives, stores, or processes this information, and it is never uploaded automatically to Trade Report.",
     voiceTitle: 'Voice dictation',
     voiceBody:
-      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where your phone provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves your phone; it does not remove your responsibility for customer information you choose to keep in a job.',
+      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where this device provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves this device; it does not remove your responsibility for customer information you choose to keep in a job.',
     locationTitle: 'Location stamp',
     locationBody:
       'If you turn on the evidence location stamp in Settings, Trade Report may use your location while the app is in use to label photos and PDF captions with an address. Coordinates and addresses stay on this device in the job you are editing. They are not sent to Trade Report’s servers. You can turn the stamp off at any time.',
@@ -1809,7 +1827,7 @@ const enUS = {
     shareImageLabel: 'Tradesperson presenting a finished green report',
     privacyTitle: 'Privacy',
     privacySubtitle: 'Your jobs stay your jobs.',
-    privacyBody: 'Stored on your phone. Photos stay private. No account required.',
+    privacyBody: 'Stored on this device. Photos stay private. No account required.',
     privacyImageLabel: 'Tradesperson at home with a green privacy shield',
     profileTitle: 'Make it yours.',
     profileSubtitle: "Add your business details and we'll automatically brand your reports.",
@@ -1827,7 +1845,7 @@ const enUS = {
     welcomeSkip: 'Skip',
     welcomeGetStarted: 'Get Started',
     welcomeFeature1Title: 'Keep everything on your device',
-    welcomeFeature1Body: 'No accounts, no cloud, no data leaves your phone.',
+    welcomeFeature1Body: 'No accounts, no cloud, no data leaves this device.',
     welcomeFeature2Title: 'Create professional reports',
     welcomeFeature2Body: 'Add photos, notes and client signatures.',
     welcomeFeature3Title: 'Save or share as PDF',
@@ -1904,7 +1922,7 @@ const enUS = {
     passwordRequired: 'This backup is encrypted. Enter the password you used when you saved it.',
     wrongPassword: 'That password did not unlock the backup.',
     icloudNeedsIosApp: 'iCloud backup needs the Trade Report iOS app.',
-    icloudSignedOut: 'Sign in to iCloud on this iPhone, then try again. Trade Report does not have its own iCloud login.',
+    icloudSignedOut: 'Sign in to iCloud on this device, then try again. Trade Report does not have its own iCloud login.',
     icloudNotReady:
       'iCloud Drive is not available yet. Turn on iCloud Drive for Trade Report in Settings, then try again.',
     icloudWriteFailed: 'The backup could not be saved to iCloud Drive. Nothing on this phone was changed.',
@@ -2038,7 +2056,7 @@ const enUS = {
       clearBody: 'This removes every point and measurement on screen.',
       lidarChip: 'LiDAR · ±1 cm',
       cameraChip: 'Camera only · ~±3 cm',
-      coachTitle: 'Move your phone slowly',
+      coachTitle: 'Move your device slowly',
       coachBody: 'Sweep side to side across the floor or wall you want to measure. Good light helps.',
       findingSurfaces: 'Finding surfaces…',
       trackingStarting: 'Starting camera',
@@ -2141,10 +2159,15 @@ const enUS = {
   },
   appearance: {
     title: 'Appearance',
-    description: 'Match your phone, or keep Trade Report in light or dark.',
+    description: 'Match your device, or keep Trade Report in light or dark.',
     system: 'Match system',
     light: 'Light',
     dark: 'Dark',
+  },
+  about: {
+    appInfo: 'App information',
+    version: 'Version',
+    developer: 'Developer',
   },
 } as const;
 

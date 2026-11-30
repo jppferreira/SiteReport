@@ -2,25 +2,39 @@ import React, { useEffect, useState } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Modal, Text } from '@/components';
+import { jobsRepository } from '@/database';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
+import { useI18n } from '@/i18n/useI18n';
 import { ICLOUD_BACKUP_FILE_NAME, runIcloudAutoBackup, shouldShowIcloudTip } from '@/services/backup/icloudAutoBackup';
-import { getPreferences, savePreferences } from '@/services/preferencesService';
+import { getPreferences, hasCompletedOnboarding, savePreferences } from '@/services/preferencesService';
 import { useTheme } from '@/theme';
 
 /** iOS-only: schedules iCloud auto-backup and shows the one-time Drive tip. */
 export function IcloudAutoBackupHost() {
   const { colors, radius, spacing, shadows } = useTheme();
+  const { t } = useI18n();
+  const { isTablet } = useTabletBreakpoint();
   const [tipVisible, setTipVisible] = useState(false);
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
 
     let active = true;
-    getPreferences().then((preferences) => {
-      if (!active) return;
-      if (shouldShowIcloudTip({ seen: preferences.icloudBackupTipSeen, platform: Platform.OS })) {
-        setTipVisible(true);
-      }
-    });
+    Promise.all([getPreferences(), hasCompletedOnboarding(), jobsRepository.listJobs()])
+      .then(([preferences, onboardingComplete, jobs]) => {
+        if (!active) return;
+        const hasJobs = jobs.length > 0;
+        if (
+          onboardingComplete &&
+          hasJobs &&
+          shouldShowIcloudTip({ seen: preferences.icloudBackupTipSeen, platform: Platform.OS })
+        ) {
+          setTipVisible(true);
+        }
+      })
+      .catch(() => {
+        // Silently skip tip on error
+      });
 
     const backup = () => {
       void runIcloudAutoBackup('schedule');
@@ -49,17 +63,21 @@ export function IcloudAutoBackupHost() {
         accessibilityRole="alert"
         style={[
           styles.card,
-          { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.xl },
+          {
+            backgroundColor: colors.surface,
+            borderRadius: radius.xl,
+            padding: spacing.xl,
+            maxWidth: isTablet ? 560 : undefined,
+            alignSelf: 'center',
+          },
           shadows.overlay,
         ]}
       >
-        <Text variant="h3">This backup is only in iCloud Drive</Text>
+        <Text variant="h3">{t('backup.icloudTipTitle')}</Text>
         <Text variant="body" color={colors.textSecondary} style={{ marginTop: spacing.sm }}>
-          Trade Report does not keep a copy of this backup. It is stored only in your iCloud Drive. In the Files app,
-          open iCloud Drive, then the Trade Report folder, and look for {ICLOUD_BACKUP_FILE_NAME}. If you delete it
-          there, that backup is gone for good and cannot be restored. It is a backup, not a synced copy.
+          {t('backup.icloudTipBody', { fileName: ICLOUD_BACKUP_FILE_NAME })}
         </Text>
-        <Button label="OK" onPress={dismissTip} style={{ marginTop: spacing.lg }} />
+        <Button label={t('common.ok')} onPress={dismissTip} style={{ marginTop: spacing.lg }} />
       </View>
     </Modal>
   );

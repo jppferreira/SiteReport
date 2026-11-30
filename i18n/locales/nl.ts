@@ -43,6 +43,10 @@ const nl = deepMerge(enUS, {
     toolbox: 'Gereedschap',
     settings: 'Instellingen',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Gereedschap',
     subtitle: 'Meten, waterpas en notities voor op de klus',
@@ -936,7 +940,7 @@ const nl = deepMerge(enUS, {
     deviceDataBody: "Klussen, klantnamen, adressen, klusnotities, foto's, handtekeningen en gegenereerde PDF-rapporten worden alleen in de lokale opslag van deze app op je telefoon of tablet bewaard. Trade Report beheert geen server die deze informatie ontvangt, opslaat of verwerkt, en deze wordt nooit automatisch geüpload.",
     voiceTitle: 'Spraakdictee',
     voiceBody:
-      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where your phone provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves your phone; it does not remove your responsibility for customer information you choose to keep in a job.',
+      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where this device provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves this device; it does not remove your responsibility for customer information you choose to keep in a job.',
     locationTitle: 'Locatiestempel',
     locationBody:
       'Als je de bewijs-locatiestempel in Instellingen aanzet, kan Trade Report je locatie gebruiken terwijl de app open is om foto’s en PDF-bijschriften van een adres te voorzien. Coördinaten en adressen blijven op dit apparaat in de klus die je bewerkt. Ze worden niet naar de servers van Trade Report gestuurd. Je kunt de stempel op elk moment uitzetten.',

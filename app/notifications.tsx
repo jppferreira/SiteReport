@@ -5,13 +5,17 @@ import { ScrollView, View } from 'react-native';
 import { EmptyState, ErrorState, LoadingState, NavigationHeader, Screen, Text } from '@/components';
 import { DocumentRow, expiresSoon } from '@/features/documents';
 import { useDocuments } from '@/hooks/useDocuments';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useI18n } from '@/i18n/useI18n';
 import { isOverdue } from '@/models';
 import { useTheme } from '@/theme';
+import { getLayoutTokens } from '@/theme/layoutTokens';
 
 export default function NotificationsScreen() {
   const { colors, spacing } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
+  const layout = getLayoutTokens(breakpoint);
   const { allItems, loading, error, refresh } = useDocuments();
 
   useFocusEffect(
@@ -40,7 +44,16 @@ export default function NotificationsScreen() {
       ) : empty ? (
         <EmptyState title={t('notifications.emptyTitle')} description={t('notifications.emptyDescription')} />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, gap: 8 }}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: spacing.lg,
+            paddingTop: spacing.sm,
+            gap: 8,
+            maxWidth: breakpoint.isTablet ? layout.contentMaxWidth : undefined,
+            alignSelf: breakpoint.isTablet ? 'center' : undefined,
+            width: breakpoint.isTablet ? '100%' : undefined,
+          }}
+        >
           {overdue.length > 0 ? (
             <View style={{ gap: 8 }}>
               <Text variant="caption" color={colors.textTertiary}>

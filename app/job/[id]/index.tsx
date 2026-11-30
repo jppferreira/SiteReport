@@ -38,10 +38,12 @@ import {
   type GuidedStepId,
   type ReportReadyStat,
 } from '@/features/jobs/guidedChecklist';
+import { JobOverviewTablet } from '@/features/jobs/JobOverviewTablet';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { useJobDocuments } from '@/hooks/useJobDocuments';
 import { useJob } from '@/hooks/useJob';
 import { useSignature } from '@/hooks/useSignature';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useWorkSummary } from '@/hooks/useWorkSummary';
 import { useI18n } from '@/i18n/useI18n';
 import {
@@ -61,6 +63,7 @@ import { deleteJobFiles } from '@/services/fileService';
 import { reportTemplateLabel } from '@/services/pdfService';
 import { useTheme } from '@/theme';
 import { formatDate, formatDateShort } from '@/utils/format';
+import { pluralize } from '@/utils/pluralization';
 import { goBack } from '@/utils/goBack';
 import { logger } from '@/utils/logger';
 
@@ -69,6 +72,7 @@ export default function JobOverviewScreen() {
   const { spacing } = useTheme();
   const { t } = useI18n();
   const { isPro, refresh: refreshEntitlement } = useEntitlement();
+  const breakpoint = useTabletBreakpoint();
   const { job, progress, loading, error, refresh } = useJob(id);
   const { summary, refresh: refreshSummary } = useWorkSummary(id);
   const { signature, refresh: refreshSignature } = useSignature(id);
@@ -380,7 +384,24 @@ export default function JobOverviewScreen() {
         }
       />
 
-      {showReady ? (
+      {showReady && breakpoint.isTablet ? (
+        <JobOverviewTablet
+          job={job}
+          stats={readyStats}
+          documents={documents}
+          progressCompleted={guided.completedCount}
+          progressTotal={guided.totalCount}
+          onCreatePdf={() => router.push(`/job/${job.id}/preview`)}
+          onSend={() => router.push(`/job/${job.id}/preview`)}
+          onChangeTemplate={() => router.push(`/job/${job.id}/generate`)}
+          onOpenDocument={(docId) => router.push(`/document/${docId}`)}
+          onCreateReport={() => router.push(`/job/${job.id}/preview`)}
+          onConvertQuote={(quoteId) => setConvertQuoteId(quoteId)}
+          onMarkPaid={(invoiceId) => setMarkPaidId(invoiceId)}
+          onRemind={handleRemind}
+          onNewDocument={() => setNewDocOpen(true)}
+        />
+      ) : showReady ? (
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, flexGrow: 1, gap: 14 }}
@@ -629,12 +650,12 @@ function buildReadyStats(
   const stats: ReportReadyStat[] = [
     {
       id: 'photos',
-      title: t('jobDetail.guided.stats.photos', { count: photoTotal }),
+      title: pluralize(photoTotal, 'photo'),
       subtitle: t('jobDetail.guided.stats.photosSub'),
     },
     {
       id: 'measure',
-      title: t('jobDetail.guided.stats.measure', { count: Math.max(photoCounts.during, 0) }),
+      title: pluralize(Math.max(photoCounts.during, 0), 'size'),
       subtitle: t('jobDetail.guided.stats.measureSub'),
     },
     {

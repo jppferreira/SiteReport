@@ -49,8 +49,18 @@ export function JobCard({
     }
   }
 
+  const accessibilityParts = [
+    job.title,
+    job.customerName,
+    job.address,
+    formatDate(job.jobDate),
+    status,
+  ].filter((part) => part && part.trim().length > 0);
+
+  const accessibilityLabel = accessibilityParts.join(', ');
+
   return (
-    <Card onPress={onPress} style={styles.card}>
+    <Card onPress={onPress} style={styles.card} accessibilityLabel={accessibilityLabel}>
       <View style={styles.row}>
         <View
           style={[

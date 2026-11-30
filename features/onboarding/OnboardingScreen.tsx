@@ -3,6 +3,7 @@ import React from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Button, Screen, Text, TextButton } from '@/components';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { fontFamily, useTheme } from '@/theme';
 
 import { StepDots } from './StepDots';
@@ -12,7 +13,7 @@ type OnboardingScreenProps = {
   /** 1-based step. Drives the progress indicator. */
   step: number;
   totalSteps?: number;
-  ctaLabel: string;
+  ctaLabel?: string;
   onCta: () => void;
   ctaLoading?: boolean;
   /** Small gray line under the button, used on the first screen. */
@@ -41,6 +42,7 @@ export function OnboardingScreen({
   keyboardAvoiding = false,
 }: OnboardingScreenProps) {
   const { colors, spacing, radius } = useTheme();
+  const breakpoint = useTabletBreakpoint();
   const progress = Math.min(1, Math.max(0, step / totalSteps));
   const useDots = progressVariant === 'dots';
 
@@ -57,29 +59,33 @@ export function OnboardingScreen({
         {children}
       </ScrollView>
 
-      <View style={[styles.footer, { paddingTop: spacing.sm, gap: spacing.xs }]}>
-        <Button
-          label={ctaLabel}
-          onPress={onCta}
-          variant="accent"
-          loading={ctaLoading}
-          testID="onboarding-cta"
-          style={{ borderRadius: radius.lg }}
-        />
-        {footnote ? (
-          <Text variant="caption" color={colors.textTertiary} style={styles.footnote}>
-            {footnote}
-          </Text>
-        ) : null}
-        {secondaryLabel && onSecondary ? (
-          <TextButton label={secondaryLabel} onPress={onSecondary} tone="accent" disabled={ctaLoading} />
-        ) : null}
-        {useDots ? (
-          <View style={styles.dotsFooter}>
-            <StepDots step={step} totalSteps={totalSteps} />
-          </View>
-        ) : null}
-      </View>
+      {ctaLabel || secondaryLabel || useDots ? (
+        <View style={[styles.footer, { paddingTop: spacing.sm, gap: spacing.xs }]}>
+          {ctaLabel ? (
+            <Button
+              label={ctaLabel}
+              onPress={onCta}
+              variant="accent"
+              loading={ctaLoading}
+              testID="onboarding-cta"
+              style={{ borderRadius: radius.lg }}
+            />
+          ) : null}
+          {footnote ? (
+            <Text variant="caption" color={colors.textTertiary} style={styles.footnote}>
+              {footnote}
+            </Text>
+          ) : null}
+          {secondaryLabel && onSecondary ? (
+            <TextButton label={secondaryLabel} onPress={onSecondary} tone="accent" disabled={ctaLoading} />
+          ) : null}
+          {useDots && !breakpoint.isTablet ? (
+            <View style={styles.dotsFooter}>
+              <StepDots step={step} totalSteps={totalSteps} />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </>
   );
 

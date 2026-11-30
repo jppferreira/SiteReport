@@ -43,6 +43,10 @@ const pt = deepMerge(enUS, {
     toolbox: 'Ferramentas',
     settings: 'Definições',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Ferramentas',
     subtitle: 'Medir, nível e notas para a obra',
@@ -936,7 +940,7 @@ const pt = deepMerge(enUS, {
     deviceDataBody: 'Trabalhos, nomes de clientes, moradas, notas, fotos, assinaturas e relatórios PDF gerados são armazenados apenas no armazenamento local desta aplicação no seu telemóvel ou tablet. O Trade Report não opera um servidor que receba, armazene ou processe esta informação, e nunca é carregada automaticamente.',
     voiceTitle: 'Ditação por voz',
     voiceBody:
-      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where your phone provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves your phone; it does not remove your responsibility for customer information you choose to keep in a job.',
+      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where this device provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves this device; it does not remove your responsibility for customer information you choose to keep in a job.',
     locationTitle: 'Carimbo de localização',
     locationBody:
       'Se ativar o carimbo de localização de evidência em Definições, o Trade Report pode usar a sua localização enquanto a aplicação está em utilização para etiquetar fotos e legendas do PDF com uma morada. As coordenadas e moradas ficam neste dispositivo no trabalho que está a editar. Não são enviadas para os servidores do Trade Report. Pode desativar o carimbo a qualquer momento.',

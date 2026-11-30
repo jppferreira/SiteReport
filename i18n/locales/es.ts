@@ -43,6 +43,10 @@ const es = deepMerge(enUS, {
     toolbox: 'Herramientas',
     settings: 'Ajustes',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Herramientas',
     subtitle: 'Medir, nivel y notas para la obra',
@@ -936,7 +940,7 @@ const es = deepMerge(enUS, {
     deviceDataBody: 'Los trabajos, nombres de clientes, direcciones, notas, fotos, firmas e informes PDF generados se almacenan solo en el almacenamiento local de esta app en tu teléfono o tableta. Trade Report no opera un servidor que reciba, almacene o procese esta información, y nunca se sube automáticamente.',
     voiceTitle: 'Dictado por voz',
     voiceBody:
-      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where your phone provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves your phone; it does not remove your responsibility for customer information you choose to keep in a job.',
+      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where this device provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves this device; it does not remove your responsibility for customer information you choose to keep in a job.',
     locationTitle: 'Sello de ubicación',
     locationBody:
       'Si activas el sello de ubicación de evidencia en Ajustes, Trade Report puede usar tu ubicación mientras la app está en uso para etiquetar fotos y pies de foto del PDF con una dirección. Las coordenadas y direcciones permanecen en este dispositivo en el trabajo que editas. No se envían a los servidores de Trade Report. Puedes desactivar el sello en cualquier momento.',

@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/lexend';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, LogBox, Platform, StyleSheet } from 'react-native';
@@ -18,16 +18,18 @@ if (__DEV__) {
   LogBox.ignoreAllLogs(true);
 }
 
-import { ToastProvider, ErrorState } from '@/components';
+import { ToastProvider, ErrorState, TabletRail } from '@/components';
 import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { getDatabase } from '@/database';
 import { IcloudAutoBackupHost } from '@/features/backup/IcloudAutoBackupHost';
 import { DocumentRemindersHost } from '@/features/notifications/DocumentRemindersHost';
 import { LaunchSplash } from '@/features/splash/LaunchSplash';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { loadStoredLocale } from '@/i18n/localePreference';
 import { useI18n } from '@/i18n/useI18n';
 import { refreshEntitlement } from '@/services/entitlementService';
 import { repairStaleSitereportUris } from '@/services/storagePathRepair';
+import { shouldShowTabletRail } from '@/utils/tabletRailRoutes';
 import { ThemeProvider } from '@/theme';
 import { logger } from '@/utils/logger';
 
@@ -48,6 +50,31 @@ export const unstable_settings = {
 };
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+function RootStackWithRail() {
+  const { isTablet } = useTabletBreakpoint();
+  const pathname = usePathname();
+  const showRail = isTablet && shouldShowTabletRail(pathname);
+
+  return (
+    <Animated.View style={{ flex: 1, flexDirection: showRail ? 'row' : 'column' }}>
+      {showRail && <TabletRail />}
+      <Animated.View style={{ flex: 1 }}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" options={{ animation: 'none' }} />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="job" />
+          <Stack.Screen name="document" />
+          <Stack.Screen name="tools" />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+        </Stack>
+      </Animated.View>
+    </Animated.View>
+  );
+}
 
 export default function RootLayout() {
   const { t, setLocale } = useI18n();
@@ -175,17 +202,7 @@ export default function RootLayout() {
             ) : null}
             {appReady && dbState === 'ready' ? (
               <AppErrorBoundary>
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="index" />
-                  <Stack.Screen name="onboarding" />
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="job" />
-                  <Stack.Screen name="document" />
-                  <Stack.Screen name="tools" />
-                  <Stack.Screen name="notifications" />
-                  <Stack.Screen name="settings" />
-                  <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-                </Stack>
+                <RootStackWithRail />
               </AppErrorBoundary>
             ) : null}
             {appReady && dbState === 'ready' && !splashHold ? <DocumentRemindersHost /> : null}

@@ -2,13 +2,26 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import React, { useCallback } from 'react';
+import { View } from 'react-native';
 
 import { PillTabBar } from '@/components/PillTabBar';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { useI18n } from '@/i18n/useI18n';
 
 export default function TabsLayout() {
   const { t } = useI18n();
-  const renderTabBar = useCallback((props: BottomTabBarProps) => <PillTabBar {...props} />, []);
+  const { isTablet } = useTabletBreakpoint();
+  
+  const renderTabBar = useCallback(
+    (props: BottomTabBarProps) => {
+      // On tablets, hide the bottom tab bar entirely (rail is shown as part of the layout)
+      if (isTablet) {
+        return <View />;
+      }
+      return <PillTabBar {...props} />;
+    },
+    [isTablet]
+  );
 
   return (
     <Tabs tabBar={renderTabBar} screenOptions={{ headerShown: false }}>

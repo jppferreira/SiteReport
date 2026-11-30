@@ -9,11 +9,13 @@ import { businessProfileRepository } from '@/database';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { useFlushWhenHidden } from '@/hooks/useFlushWhenHidden';
+import { useTabletBreakpoint } from '@/hooks/useTabletBreakpoint';
 import { ensureBusinessDirectory } from '@/services/fileService';
 import { processBusinessLogo } from '@/services/imageService';
 import { requestPhotoLibraryAccess } from '@/services/photoLibraryAccess';
 import { useI18n } from '@/i18n/useI18n';
 import { useTheme } from '@/theme';
+import { getLayoutTokens } from '@/theme/layoutTokens';
 import { validateEmail } from '@/utils/validation';
 
 type Draft = {
@@ -36,6 +38,8 @@ type Draft = {
 export default function BusinessProfileScreen() {
   const { colors, radius, spacing } = useTheme();
   const { t } = useI18n();
+  const breakpoint = useTabletBreakpoint();
+  const layout = getLayoutTokens(breakpoint);
   const { profile, loading, save } = useBusinessProfile();
   const { isPro } = useEntitlement();
 
@@ -246,7 +250,13 @@ export default function BusinessProfileScreen() {
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: FIELD_STACK_GAP }}
+          contentContainerStyle={{
+            ...(layout.contentMaxWidth ? { maxWidth: layout.contentMaxWidth, alignSelf: 'center' } : {}),
+            width: '100%',
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: FIELD_STACK_GAP,
+          }}
           keyboardShouldPersistTaps="handled"
         >
           <Input label={t('businessProfile.businessName')} value={businessName} onChangeText={setBusinessName} placeholder={t('businessProfile.businessNamePlaceholder')} />

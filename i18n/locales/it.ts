@@ -43,6 +43,10 @@ const it = deepMerge(enUS, {
     toolbox: 'Strumenti',
     settings: 'Impostazioni',
   },
+
+  rail: {
+    account: 'Account',
+  },
   toolbox: {
     title: 'Strumenti',
     subtitle: 'Misura, livella e note per il cantiere',
@@ -936,7 +940,7 @@ const it = deepMerge(enUS, {
     deviceDataBody: 'Lavori, nomi dei clienti, indirizzi, note, foto, firme e report PDF generati sono memorizzati solo nello storage locale di questa app sul telefono o tablet. Trade Report non gestisce un server che riceve, memorizza o elabora queste informazioni, e non vengono mai caricate automaticamente.',
     voiceTitle: 'Dettatura vocale',
     voiceBody:
-      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where your phone provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves your phone; it does not remove your responsibility for customer information you choose to keep in a job.',
+      'If you use the microphone on a work summary field, audio is recorded and transcribed on this device with an on-device speech model bundled in the app. Temporary recordings are deleted after transcription, cancellation, or failure. Trade Report does not upload audio or transcripts. Where this device provides an on-device language model, optional “Make professional” rewriting also runs on the device. Otherwise the app applies local formatting only. This reduces how much speech-related personal data leaves this device; it does not remove your responsibility for customer information you choose to keep in a job.',
     locationTitle: 'Timbro di posizione',
     locationBody:
       'Se attivi il timbro di posizione delle prove in Impostazioni, Trade Report può usare la tua posizione mentre l’app è in uso per etichettare foto e didascalie PDF con un indirizzo. Coordinate e indirizzi restano su questo dispositivo nel lavoro che stai modificando. Non vengono inviati ai server di Trade Report. Puoi disattivare il timbro in qualsiasi momento.',
