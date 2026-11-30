@@ -428,7 +428,12 @@ export default function ReportPreviewScreen() {
                     },
                   ]}
                 >
-                  <Text variant="caption" color={colors.accent} style={{ fontWeight: '600', letterSpacing: 0.3 }}>
+                  <Text
+                    variant="caption"
+                    color={colors.accent}
+                    style={{ fontWeight: '600', letterSpacing: 0.2, fontSize: 10 }}
+                    numberOfLines={2}
+                  >
                     REPORT UP TO DATE
                   </Text>
                 </View>
@@ -470,8 +475,8 @@ export default function ReportPreviewScreen() {
             <HtmlReportPreview html={html} onEdit={handlePreviewEdit} />
           </View>
 
-          {/* Inspector Panel */}
-          <ScrollView
+          {/* Inspector Panel — View (not ScrollView) so tray owns scroll + pinned footer */}
+          <View
             style={{
               width: layout.inspector,
               flexGrow: 0,
@@ -479,15 +484,16 @@ export default function ReportPreviewScreen() {
               backgroundColor: colors.background,
               borderLeftWidth: StyleSheet.hairlineWidth,
               borderLeftColor: colors.border,
-            }}
-            contentContainerStyle={{
               padding: layout.panePadding,
               paddingBottom: Math.max(insets.bottom, spacing.md),
-              gap: spacing.md,
             }}
           >
             {isCommercial ? (
-              <>
+              <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ flexGrow: 1, gap: spacing.md }}
+                showsVerticalScrollIndicator={false}
+              >
                 <CommercialTemplatePicker
                   value={commercialTemplate}
                   onChange={chooseCommercialTemplate}
@@ -509,7 +515,7 @@ export default function ReportPreviewScreen() {
                     fullWidth
                   />
                 </View>
-              </>
+              </ScrollView>
             ) : (
               <PreviewStyleTray
                 expanded
@@ -559,7 +565,7 @@ export default function ReportPreviewScreen() {
                 photoLayout={photoLayout}
               />
             )}
-          </ScrollView>
+          </View>
         </View>
       ) : (
         // Phone layout: full-screen preview with bottom tray/bar

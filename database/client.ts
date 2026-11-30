@@ -693,30 +693,49 @@ function queueWebSnapshot(db: SQLiteDatabase) {
   }, 200);
 }
 
-function trackWrites(db: SQLiteDatabase): SQLiteDatabase {
-  if (Platform.OS !== 'web') return db;
-
+/**
+ * Wraps SQLite methods so write tracking can observe them.
+ * Must forward rest args: expo-sqlite binds variadic params
+ * (`runAsync(sql, a, b, c)`), not a single params object.
+ * Exported for unit tests.
+ */
+export function wrapTrackedWrites(db: SQLiteDatabase, onWrite: () => void): SQLiteDatabase {
   const run = db.runAsync.bind(db);
+  const getFirst = db.getFirstAsync.bind(db);
+  const getAll = db.getAllAsync.bind(db);
   const exec = db.execAsync.bind(db);
   const transaction = db.withTransactionAsync.bind(db);
 
-  db.runAsync = (async (source: string, params?: SQLiteBindParams) => {
-    const result = params === undefined ? await run(source) : await run(source, params);
-    queueWebSnapshot(db);
+  db.runAsync = (async (source: string, ...args: unknown[]) => {
+    const result = args.length === 0 ? await run(source) : await (run as Function)(source, ...args);
+    onWrite();
     return result;
   }) as typeof db.runAsync;
 
+  db.getFirstAsync = (async (source: string, ...args: unknown[]) => {
+    return args.length === 0 ? await getFirst(source) : await (getFirst as Function)(source, ...args);
+  }) as typeof db.getFirstAsync;
+
+  db.getAllAsync = (async (source: string, ...args: unknown[]) => {
+    return args.length === 0 ? await getAll(source) : await (getAll as Function)(source, ...args);
+  }) as typeof db.getAllAsync;
+
   db.execAsync = async (source: string) => {
     await exec(source);
-    queueWebSnapshot(db);
+    onWrite();
   };
 
   db.withTransactionAsync = async (task: () => Promise<void>) => {
     await transaction(task);
-    queueWebSnapshot(db);
+    onWrite();
   };
 
   return db;
+}
+
+function trackWrites(db: SQLiteDatabase): SQLiteDatabase {
+  if (Platform.OS !== 'web') return db;
+  return wrapTrackedWrites(db, () => queueWebSnapshot(db));
 }
 
 function installSnapshotLifecycle() {

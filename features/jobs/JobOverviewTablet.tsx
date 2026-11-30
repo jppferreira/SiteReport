@@ -92,7 +92,7 @@ export function JobOverviewTablet({
       }}
     >
       {/* Header Row: Title, Badge, Started Date */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', paddingRight: 48 }}>
         <Text variant="h2" numberOfLines={1} style={{ flex: 1 }}>
           {job.title}
         </Text>
@@ -181,10 +181,10 @@ export function JobOverviewTablet({
                 color={colors.textSecondary}
               />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
+                <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
                   {stat.title}
                 </Text>
-                <Text variant="bodyMedium" numberOfLines={1} style={{ fontWeight: '600' }}>
+                <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
                   {stat.subtitle}
                 </Text>
               </View>

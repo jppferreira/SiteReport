@@ -291,7 +291,7 @@ export function PreviewStyleTray({
       ) : null}
 
       {inline ? (
-        <>
+        <View style={{ flex: 1, minHeight: 0 }}>
           {/* Eyebrow + Heading */}
           <View style={{ gap: spacing.xs, marginBottom: spacing.sm }}>
             <Text variant="caption" color={colors.textSecondary} style={{ letterSpacing: 0.5, fontWeight: '600', textTransform: 'uppercase' }}>
@@ -500,7 +500,7 @@ export function PreviewStyleTray({
               fullWidth
             />
           </View>
-        </>
+        </View>
       ) : (
         <BottomSheet
           visible={expanded}
