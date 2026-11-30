@@ -87,12 +87,13 @@ export function JobOverviewTablet({
         alignSelf: 'center',
         width: '100%',
         padding: layout.panePadding,
+        paddingTop: spacing.sm,
         paddingBottom: spacing.xl,
         gap: spacing.lg,
       }}
     >
       {/* Header Row: Title, Badge, Started Date */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap', paddingRight: 48 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
         <Text variant="h2" numberOfLines={1} style={{ flex: 1 }}>
           {job.title}
         </Text>

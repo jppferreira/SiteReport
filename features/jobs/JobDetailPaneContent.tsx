@@ -152,9 +152,17 @@ export function JobDetailPaneContent({ jobId, onClose }: JobDetailPaneContentPro
   }
 
   return (
-    <View style={{ flex: 1, position: 'relative' }}>
-      {/* Close button in top-right corner */}
-      <View style={{ position: 'absolute', top: spacing.md, right: spacing.md, zIndex: 1 }}>
+    <View style={{ flex: 1 }}>
+      {/* Close sits in flow (not absolute) so it cannot clip the overview header */}
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          paddingHorizontal: spacing.md,
+          paddingTop: spacing.sm,
+          zIndex: 1,
+        }}
+      >
         <IconButton name="close" accessibilityLabel={t('common.close')} onPress={onClose} />
       </View>
 
